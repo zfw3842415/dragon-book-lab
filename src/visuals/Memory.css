@@ -1,0 +1,508 @@
+.dmem-stage {
+  --dmem-edge: color-mix(in srgb,var(--sub) 47%,var(--paper));
+  --dmem-line: color-mix(in srgb,var(--sub) 26%,var(--paper));
+  --dmem-thin: color-mix(in srgb,var(--sub) 17%,var(--paper));
+  --dmem-inert: color-mix(in srgb,var(--sub) 6%,var(--paper));
+  --dmem-wash: color-mix(in srgb,var(--blue) 9%,var(--paper));
+  --dmem-ink: color-mix(in srgb,var(--blue) 89%,var(--ink));
+  --dmem-color: var(--blue);
+  container: dmem-stage / inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 915px;
+  color: var(--ink);
+  font: 490 .925rem/1.5 var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.dmem-blue { --dmem-color: var(--dmem-ink) }
+.dmem-violet, .dmem-gray { --dmem-color: var(--sub) }
+.dmem-teal { --dmem-color: var(--green) }
+.dmem-rose { --dmem-color: var(--red) }
+.dmem-amber { --dmem-color: var(--orange) }
+.dmem-stage button { font: inherit; touch-action: manipulation; transition: none }
+.dmem-stage button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px }
+.dmem-stage button:not(:disabled):active { scale: 1 }
+.dmem-title, .dmem-footer {
+  text-align: center;
+  white-space: pre-wrap;
+  text-wrap: balance;
+  font: 550 .925rem/1.5 var(--mono);
+  color: var(--body);
+}
+.dmem-footer { font: 475 .89rem/1.5 var(--ui); color: var(--sub) }
+.dmem-linear, .dmem-roll, .dmem-cache { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 11px }
+.dmem-field { color: var(--sub); font: 490 .835rem/1.5 var(--ui); white-space: nowrap }
+.dmem-readouts, .dmem-reading, .dmem-values, .dmem-legend, .dmem-detail, .dmem-cache-event, .dmem-expression {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.dmem-readouts { gap: 5px clamp(16px,4.2cqw,44px) }
+.dmem-reading { gap: 3px 11px }
+.dmem-values { gap: 2px 12px; font: 500 .9rem/1.45 var(--mono); color: var(--body) }
+.dmem-values > span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 27px;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dmem-values .dmem-mark { color: var(--ink); font-weight: 635 }
+.dmem-rose .dmem-mark { color: var(--red) }
+.dmem-values [data-related] { color: var(--dmem-ink); box-shadow: inset 0 -1.5px var(--blue) }
+.dmem-detail, .dmem-cache-event, .dmem-expression {
+  font: 510 .88rem/1.55 var(--mono);
+  color: var(--body);
+  gap: 4px 10px;
+  min-height: 28px;
+  white-space: pre-wrap;
+  text-align: center;
+}
+.dmem-detail { color: var(--sub); font-size: .84rem }
+.dmem-inspecting { color: var(--dmem-ink) }
+.dmem-stage .dmem-flowline { stroke: currentColor; stroke-width: 2.4px; stroke-linecap: round; fill: none }
+
+/* All memory boundaries lie on a single datum. The rail uses no gaps or
+   minimum-width cells, including when a four-byte allocation is very small. */
+.dmem-track { width: calc(100% - 36px); max-width: 856px }
+.dmem-rail {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(72px,9.5cqw,88px);
+  background: var(--paper);
+}
+.dmem-rail::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  border: 1px solid var(--dmem-edge);
+  pointer-events: none;
+}
+.dmem-block, .dmem-cache-card {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  container: dmem-block / inline-size;
+}
+.dmem-cell {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  text-align: center;
+  padding: 0;
+  background: var(--paper);
+  color: var(--body);
+}
+.dmem-face {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: inset 1px 0 var(--dmem-line);
+  font: 530 .96rem/1.3 var(--mono);
+}
+.dmem-face strong { font-weight: 610 }
+.dmem-block .dmem-cell, .dmem-cache-card .dmem-cell { width: 100%; height: 100% }
+.dmem-block:not(.dmem-free) .dmem-cell { background: var(--dmem-inert) }
+.dmem-block.dmem-gray:not(.dmem-free) .dmem-cell { background: var(--paper) }
+.dmem-free .dmem-cell, .dmem-cell.dmem-free {
+  color: var(--sub);
+  background: repeating-linear-gradient(128deg,transparent 0 7px,color-mix(in srgb,var(--sub) 10%,transparent) 7px 8px),var(--paper);
+}
+.dmem-active .dmem-cell .dmem-face, .dmem-cell.dmem-active .dmem-face {
+  color: var(--dmem-ink);
+  box-shadow: inset 0 2.5px var(--blue),inset 1px 0 var(--dmem-line);
+  background: var(--dmem-wash);
+}
+.dmem-free.dmem-active .dmem-cell .dmem-face { background: transparent; box-shadow: inset 1px 0 var(--dmem-line) }
+.dmem-stage .dmem-cell:is(:hover,[aria-pressed=true]) .dmem-face {
+  color: var(--dmem-ink);
+  background-color: color-mix(in srgb,var(--blue) 13%,transparent);
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+.dmem-stage .dmem-cell:focus-visible .dmem-face { box-shadow: inset 0 0 0 2px var(--blue) }
+.dmem-engraving { position: relative; display: grid; justify-items: center; gap: 3px; white-space: nowrap; text-align: center }
+.dmem-engraving strong { font-size: 1rem }
+.dmem-engraving > span { font: 480 .835rem/1.5 var(--mono); color: var(--sub) }
+.dmem-active .dmem-engraving > span { color: inherit }
+.dmem-padding, .dmem-preview, .dmem-retired, .dmem-byte { position: absolute; inset-block: 0; pointer-events: none }
+.dmem-preview {
+  left: 0;
+  background: color-mix(in srgb,var(--blue) 14%,var(--paper));
+  border-right: 1px dashed var(--blue);
+}
+.dmem-padding {
+  right: 0;
+  background: repeating-linear-gradient(-45deg,color-mix(in srgb,var(--orange) 11%,transparent) 0 4px,color-mix(in srgb,var(--orange) 32%,transparent) 4px 5px);
+  border-left: 1px dotted var(--orange);
+}
+.dmem-retired {
+  z-index: 2;
+  transform-origin: top;
+  border: 1px dashed var(--red);
+  background: color-mix(in srgb,var(--red) 8%,transparent);
+}
+.dmem-byte {
+  z-index: 7;
+  background: color-mix(in srgb,var(--blue) 9%,transparent);
+  border-block: 5px solid var(--blue);
+}
+@container dmem-block (max-width: 61px) {
+  .dmem-engraving strong { font-size: .875rem }
+  .dmem-engraving > span { font-size: .76rem }
+}
+@container dmem-block (max-width: 40px) {
+  .dmem-engraving.dmem-long, .dmem-engraving > span, .dmem-free .dmem-engraving { display: none }
+}
+@container dmem-block (max-width: 16px) { .dmem-engraving { display: none } }
+
+/* A native range overlays the ruler. Its thumb is one pixel wide and both
+   endpoints are inset half a byte so pointer and keyboard select the same cell. */
+.dmem-ruler {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  color: var(--sub);
+  font: 500 .8rem/1.4 var(--mono);
+}
+.dmem-ruler svg { width: 100%; height: 12px; fill: none; stroke: var(--dmem-edge); stroke-width: 1; shape-rendering: crispEdges; overflow: visible }
+.dmem-ruler path:first-child { stroke: var(--dmem-line) }
+.dmem-ruler path:last-child { stroke: var(--sub) }
+.dmem-ruler > span { position: absolute; top: 15px; transform: translateX(-50%); user-select: none }
+.dmem-measure { position: absolute; top: -1px; height: 2px; background: var(--blue); pointer-events: none }
+.dmem-ruler input {
+  position: absolute;
+  inset-block: 0;
+  left: calc((var(--dmem-byte) - 1px) / 2);
+  width: calc(100% - var(--dmem-byte) + 1px);
+  height: 100%;
+  appearance: none;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  margin: 0;
+  padding: 0;
+}
+.dmem-ruler input::-webkit-slider-thumb { width: 1px; height: 36px; appearance: none }
+.dmem-ruler input::-moz-range-thumb { width: 1px; height: 36px; border: 0; appearance: none }
+.dmem-ruler:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px }
+.dmem-cursor {
+  display: none;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  border-inline: 5px solid transparent;
+  border-bottom: 8px solid var(--blue);
+  pointer-events: none;
+}
+.dmem-ruler:is(:hover,:focus-within) .dmem-cursor, .dmem-cursor[data-engaged] { display: block }
+.dmem-legend { gap: 0 clamp(11px,2.6cqw,26px); font: 510 .88rem/1.4 var(--mono) }
+.dmem-key {
+  min-height: 32px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: baseline;
+  justify-content: center;
+  color: var(--body);
+  padding: 6px 0 5px;
+  border-bottom: 1.5px solid transparent;
+}
+.dmem-key strong { font-weight: 580 }
+.dmem-key span { color: var(--sub); font-weight: 470; font-size: .81rem }
+.dmem-key .dmem-mobile-size { display: none }
+.dmem-key:is(:hover,[aria-pressed=true]) { border-color: var(--blue) }
+.dmem-key:is(:hover,[aria-pressed=true],.dmem-mark), .dmem-key:is(:hover,[aria-pressed=true],.dmem-mark) span { color: var(--dmem-ink) }
+
+/* Dimension lines, stack/heap frontiers and a returned pointer all terminate
+   at the same x-coordinates as the intervals below them. */
+.dmem-guide { height: 43px; width: 100%; position: relative; font: 550 .88rem/1.35 var(--mono); color: var(--dmem-color) }
+.dmem-guide > b {
+  position: absolute;
+  bottom: 23px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  font-weight: 560;
+  white-space: pre-wrap;
+}
+.dmem-bracket > div {
+  position: absolute;
+  bottom: 4px;
+  height: 11px;
+  border: 1px solid currentColor;
+  border-bottom: 0;
+}
+.dmem-front { position: absolute; bottom: 0; height: 19px; width: 1px; background: currentColor; color: var(--dmem-ink) }
+.dmem-front::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+.dmem-front span { position: absolute; bottom: calc(100% + 3px); width: max-content; white-space: nowrap }
+.dmem-front:first-child span { right: -25px }
+.dmem-front:last-child span { left: -25px }
+.dmem-pointer svg { position: absolute; inset: auto 0 0; width: 100%; height: 21px; overflow: visible; fill: none }
+.dmem-pointer path { stroke: currentColor; stroke-width: 1.35px }
+.dmem-pointer i {
+  position: absolute;
+  bottom: 0;
+  border: 4px solid transparent;
+  border-top: 6px solid currentColor;
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+
+/* The ruler is fixed. Only activation records and the current SP/FP move. */
+.dmem-stack {
+  --dmem-unit: clamp(36px,4.9cqw,42px);
+  --dmem-bridge: clamp(34px,8cqw,82px);
+  --dmem-base: 71px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
+  gap: var(--dmem-bridge);
+  width: 100%;
+  max-width: 700px;
+  padding-block: 4px;
+}
+.dmem-stack-column { min-width: 0; padding-left: 40px; position: relative }
+.dmem-well { position: relative; isolation: isolate; height: calc(var(--dmem-depth) * var(--dmem-unit)); min-width: 0 }
+.dmem-well::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 var(--dmem-base);
+  border-block: 1px solid var(--dmem-edge);
+  border-left: 1px solid var(--dmem-edge);
+  pointer-events: none;
+  z-index: 20;
+}
+.dmem-slot-axis, .dmem-frame {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--dmem-unit);
+}
+.dmem-slot-axis {
+  display: grid;
+  grid-template-columns: var(--dmem-base) 1fr;
+  color: var(--sub);
+  font: 470 .835rem/1.25 var(--mono);
+}
+.dmem-slot-axis > span { display: flex; align-items: center; justify-content: end; position: relative; padding-right: 14px }
+.dmem-slot-axis::before, .dmem-slot-axis > span::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: var(--dmem-edge);
+}
+.dmem-slot-axis::before { left: calc(var(--dmem-base) - 9px); width: 9px; top: 50% }
+.dmem-slot-axis > span::after {
+  right: 0;
+  width: 4px;
+  top: 25%;
+  box-shadow: 0 calc(var(--dmem-unit) * .5) var(--dmem-edge);
+}
+.dmem-slot-axis::after { content: ""; border-bottom: 1px dashed var(--dmem-thin) }
+.dmem-slot-axis[data-occupied] { color: var(--body) }
+.dmem-slot-axis:is([data-related],[data-active]) { color: var(--dmem-ink); font-weight: 640 }
+.dmem-frame { left: var(--dmem-base); width: calc(100% - var(--dmem-base)); background: var(--paper) }
+.dmem-frame .dmem-face {
+  justify-content: space-between;
+  padding-inline: clamp(12px,2cqw,19px);
+  font-size: .96rem;
+  box-shadow: inset 0 -1px var(--dmem-line);
+}
+.dmem-frame strong { display: inline-flex; align-items: center; white-space: nowrap }
+.dmem-frame .dmem-await { font: 480 .85rem/1.3 var(--mono); color: var(--sub); white-space: nowrap }
+.dmem-frame.dmem-active .dmem-face { background: var(--dmem-wash); box-shadow: inset 3px 0 var(--blue),inset 0 -1px var(--dmem-line) }
+.dmem-frame.dmem-active .dmem-await { color: inherit }
+.dmem-frame.dmem-rose .dmem-face {
+  color: var(--red);
+  box-shadow: inset 3px 0 var(--red);
+  background: color-mix(in srgb,var(--red) 7%,var(--paper));
+}
+.dmem-sp {
+  position: absolute;
+  left: -39px;
+  display: flex;
+  transform: translateY(-50%);
+  align-items: center;
+  gap: 5px;
+  color: var(--dmem-color);
+  font: 650 .82rem/1.2 var(--mono);
+}
+.dmem-sp::after { content: ""; border-block: 4px solid transparent; border-left: 6px solid currentColor }
+.dmem-registers { min-width: 0; display: grid; gap: 12px }
+.dmem-register-head { color: var(--dmem-color); font: 530 .855rem/1.4 var(--ui) }
+.dmem-registers .dmem-readouts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 0;
+  border-block: 1px solid var(--dmem-line);
+}
+.dmem-registers .dmem-reading { justify-content: space-between; min-height: 42px; padding-block: 6px }
+.dmem-registers .dmem-reading + .dmem-reading { border-top: 1px solid var(--dmem-thin) }
+.dmem-registers .dmem-values { font-size: .935rem }
+.dmem-registers .dmem-detail { justify-content: start; text-align: left }
+.dmem-bus {
+  width: var(--dmem-bridge);
+  height: 100%;
+  position: absolute;
+  left: 100%;
+  top: 0;
+  fill: none;
+  color: var(--blue);
+  overflow: visible;
+  z-index: -1;
+}
+.dmem-bus path, .dmem-callers path { stroke: var(--dmem-edge); stroke-width: 1.15px }
+.dmem-static .dmem-stack-column { --dmem-unit: 57px }
+.dmem-callers {
+  position: relative;
+  height: 57px;
+  margin-left: var(--dmem-base);
+  color: var(--sub);
+  font: 500 .98rem/1.35 var(--mono);
+}
+.dmem-callers > span { position: absolute; top: 0; transform: translateX(-50%) }
+.dmem-callers > span:last-of-type { color: var(--dmem-ink); font-weight: 650 }
+.dmem-callers svg { position: absolute; inset: auto 0 0; width: 100%; height: 28px; fill: none }
+
+/* Cache lines contain actual array indices. Where the line is too narrow,
+   keep the same element marker positions and label the range above them. */
+.dmem-cache { gap: 20px }
+.dmem-cache-bank, .dmem-bank { width: calc(100% - 28px); margin-inline: auto }
+.dmem-rank { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--sub); font-size: .845rem; margin-bottom: 18px }
+.dmem-rank span:only-child { margin: auto }
+.dmem-rank span:nth-child(2) { flex: 1; height: 1px; background: var(--dmem-edge); position: relative }
+.dmem-rank span:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  inset: -3px auto auto 0;
+  width: 7px;
+  height: 7px;
+  border: solid var(--dmem-edge);
+  border-width: 0 0 1px 1px;
+  transform: rotate(45deg);
+}
+.dmem-cache-card .dmem-face { flex-direction: column; gap: 9px; font-size: 1rem }
+.dmem-cache-card .dmem-cache-cells { display: flex; width: 86%; justify-content: center }
+.dmem-cache-cells i {
+  height: 21px;
+  flex: 1;
+  max-width: 44px;
+  font: 490 .775rem/21px var(--mono);
+  color: var(--sub);
+  border-bottom: 1px solid var(--dmem-edge);
+}
+.dmem-cache-cells i + i { border-left: 1px solid var(--dmem-thin) }
+.dmem-cache-cells .dmem-accessed { background: var(--blue); color: var(--paper); border-color: var(--blue); font-weight: 620 }
+.dmem-cache-event b { color: var(--dmem-color); font-weight: 630 }
+@container dmem-block (max-width: 133px) {
+  .dmem-cache-card .dmem-cache-cells { gap: 2px }
+  .dmem-cache-cells i { height: 5px; background-color: var(--dmem-thin); border: 0 }
+  .dmem-cache-cells .dmem-accessed { background-color: var(--blue) }
+  .dmem-cache-cells i span { display: none }
+}
+@container dmem-block (max-width: 72px) {
+  .dmem-cache-card .dmem-face { font-size: .805rem }
+}
+.dmem-roll { gap: 0 }
+.dmem-columns { display: grid; grid-template-columns: repeat(var(--dmem-slots),minmax(0,1fr)); gap: 11px 0 }
+.dmem-well-cell { position: relative; height: 101px; text-align: center; min-width: 0 }
+.dmem-well-cell .dmem-field { font: 505 .835rem/1.5 var(--mono) }
+.dmem-well-cell .dmem-cell { inset: 28px 0 0; width: 100%; height: calc(100% - 28px); border-block: 1px solid var(--dmem-line) }
+.dmem-well-cell:last-child .dmem-cell { border-right: 1px solid var(--dmem-line) }
+.dmem-roll-value { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px }
+.dmem-roll-value span { font: 490 .85rem/1.3 var(--mono) }
+.dmem-roll-value strong { font-size: 1.12rem; font-weight: 630 }
+.dmem-wires { width: 100%; height: 32px; fill: none; stroke-width: 1.25px; stroke: var(--dmem-edge); color: var(--blue) }
+.dmem-roll .dmem-expression, .dmem-roll .dmem-detail { min-height: 32px; margin: 3px 0 12px }
+.dmem-expression span:first-child { font: 500 .84rem/1.45 var(--ui); color: var(--sub) }
+.dmem-expression { color: var(--dmem-ink); font-size: .96rem; font-weight: 580 }
+.dmem-roll .dmem-values { gap: 2px 0 }
+.dmem-roll .dmem-values > span {
+  min-width: 31px;
+  padding-inline: 6px;
+  border-bottom: 1px solid var(--dmem-line);
+}
+.dmem-roll .dmem-values > .dmem-mark { color: var(--dmem-ink); background: var(--dmem-wash); border-color: var(--blue) }
+
+@container dmem-stage (max-width: 660px) {
+  .dmem-stack { --dmem-bridge: 28px; --dmem-base: 62px }
+  .dmem-slot-axis { font-size: .795rem }
+  .dmem-slot-axis > span { padding-right: 12px }
+  .dmem-frame .dmem-face { font-size: .9rem }
+  .dmem-registers .dmem-values { font-size: .875rem }
+  .dmem-registers .dmem-reading { padding-block: 5px; gap: 4px }
+  .dmem-registers .dmem-field { font-size: .805rem }
+  .dmem-front span { font-size: .83rem }
+  .dmem-front:first-child span { right: -33px }
+  .dmem-front:last-child span { left: -33px }
+  .dmem-ruler[data-dense] path:first-child { display: none }
+}
+@container dmem-stage (max-width: 540px) {
+  .dmem-stack { --dmem-unit: 34px; grid-template-columns: minmax(0,1fr); gap: 16px; padding-block: 0 }
+  .dmem-stack-column { width: min(100%,320px); justify-self: center }
+  .dmem-bus { display: none }
+  .dmem-registers { justify-items: center; gap: 5px }
+  .dmem-registers .dmem-readouts { display: flex; justify-content: center; gap: 4px 18px; padding: 0; border: 0 }
+  .dmem-registers .dmem-reading { border: none; min-height: 24px; padding: 0; justify-content: center; gap: 4px 8px }
+  .dmem-registers .dmem-reading + .dmem-reading { border: none }
+  .dmem-registers .dmem-detail { text-align: center; min-height: 22px }
+  .dmem-frame .dmem-await { font-size: .795rem }
+  .dmem-roll-wide .dmem-columns { grid-template-columns: repeat(var(--dmem-half),minmax(0,1fr)) }
+  .dmem-roll-wide .dmem-wires { display: none }
+  .dmem-roll-wide .dmem-bank { margin-bottom: 12px }
+  .dmem-roll-wide .dmem-well-cell { height: 86px }
+  .dmem-roll-wide .dmem-well-cell .dmem-cell { inset-block-start: 24px; height: calc(100% - 24px) }
+  .dmem-roll-wide .dmem-well-cell[data-line-end] .dmem-cell { border-right: 1px solid var(--dmem-line) }
+  .dmem-values { font-size: .875rem }
+  .dmem-key .dmem-mobile-size { display: inline }
+  .dmem-legend { gap: 0 13px }
+  .dmem-key { gap: 5px }
+  .dmem-track { width: calc(100% - 26px) }
+  .dmem-bank, .dmem-cache-bank { width: calc(100% - 12px) }
+  .dmem-cache-event, .dmem-expression { font-size: .875rem }
+  .dmem-title, .dmem-footer { font-size: .875rem; white-space: normal; word-spacing: .2em }
+  .dmem-ruler .dmem-sub-tick { display: none }
+  .dmem-ruler path:first-child { display: none }
+  .dmem-ruler input { height: 39px }
+  .dmem-front:last-child span { left: -40px }
+}
+@container dmem-stage (max-width: 365px) {
+  .dmem-field, .dmem-front span, .dmem-key span { font-size: .805rem }
+  .dmem-front:first-child span { right: -26px }
+  .dmem-front:last-child span { left: -43px }
+  .dmem-guide, .dmem-well-cell .dmem-field { font-size: .8rem }
+  .dmem-guide.dmem-bracket { height: 54px }
+  .dmem-guide.dmem-bracket > b { bottom: 17px }
+  .dmem-readouts { gap: 5px 13px }
+  .dmem-stack-column { width: 100% }
+  .dmem-roll .dmem-values > span { min-width: 24px; padding-inline: 3px }
+  .dmem-roll-value span { font-size: .79rem }
+  .dmem-roll-value strong { font-size: 1rem }
+}
+.dmem-stage[data-still] *, .reduced .dmem-stage * { animation: none !important; transition: none !important }

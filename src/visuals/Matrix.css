@@ -1,0 +1,325 @@
+/* A shared coordinate system for the type, tick marks, visits and measured links. */
+.dm-matrix {
+  container: dm / inline-size;
+  width: 100%;
+  min-width: 0;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+  --dm-stock: color-mix(in srgb, var(--paper) 85%, var(--scene));
+  --dm-guide: color-mix(in srgb, var(--sub) 20%, var(--paper));
+  --dm-rule: color-mix(in srgb, var(--sub) 49%, var(--paper));
+  --dm-visited: color-mix(in srgb, var(--blue) 5%, var(--paper));
+  --dm-focus: color-mix(in srgb, var(--blue) 12%, var(--paper));
+  --dm-speed: min(var(--dm-time), .2s);
+}
+.dm-caption, .dm-footer, .dm-readout, .dm-body, .dm-switch, .dm-label, .dm-relation, .dm-readout strong {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.dm-caption, .dm-footer {
+  text-align: center;
+  white-space: pre-wrap;
+  font: 490 .9rem/1.55 var(--mono);
+}
+.dm-caption { gap: 5px 24px; flex-wrap: wrap; margin-bottom: 15px; color: var(--ink) }
+.dm-caption > span { min-width: 0; text-wrap: balance }
+.dm-switch {
+  position: relative;
+  gap: 7px;
+  min-height: 30px;
+  padding-inline: 4px;
+  font: 490 .8125rem/1.35 var(--ui);
+  color: var(--sub);
+}
+.dm-switch::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  border: 1px solid var(--dm-rule);
+  background: var(--paper);
+}
+.dm-switch:is(:hover, [aria-pressed=true]) { color: var(--blue) }
+.dm-switch:hover::before { border-color: var(--blue) }
+.dm-switch[aria-pressed=true]::before { border-color: var(--button); background: var(--button) }
+.dm-switch[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  left: 8.25px;
+  top: calc(50% - 4.25px);
+  width: 5px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg);
+}
+.dm-footer { margin-top: 17px; color: var(--sub); font-size: .84rem; text-wrap: balance }
+.dm-readout { margin-top: 15px; flex-wrap: wrap; gap: 4px 20px }
+.dm-readout strong { font: 550 .94rem/1.55 var(--mono); color: var(--ink); gap: 8px }
+.dm-readout small { font: 490 .8rem/1.5 var(--ui); color: var(--sub) }
+.dm-readout b, .dm-matrix .dm-bad { color: var(--orange) }
+.dm-readout + .dm-footer { margin-top: 6px }
+.dm-body { position: relative; isolation: isolate; gap: clamp(24px, 7cqw, 78px) }
+.dm-pair { gap: clamp(37px, 8cqw, 100px) }
+.dm-panel { display: flex; flex-direction: column; width: min(100%, var(--dm-width)); min-width: 0 }
+.dm-panel small { text-align: center; color: var(--sub) }
+.dm-title { padding-inline-start: 29px; margin-bottom: 4px; font-size: .875rem; color: var(--body); font-weight: 575; line-height: 1.45 }
+.dm-plate {
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  grid-template-rows: 28px auto;
+  padding-right: 5px;
+}
+.dm-origin, .dm-columns, .dm-rows { position: relative; font: 455 .8rem/1 var(--mono); color: var(--sub) }
+.dm-origin { margin: 0 4px 4px 1px }
+.dm-origin svg { width: 100%; height: 100%; stroke: var(--dm-rule); stroke-width: 1 }
+.dm-origin i { position: absolute; color: var(--body); font: italic 16px/1 "Times New Roman", serif }
+.dm-origin i:first-child { bottom: -1px; left: 1px }
+.dm-origin i:last-child { top: -2px; right: 2px }
+.dm-columns, .dm-rows { display: flex }
+.dm-rows { flex-direction: column }
+.dm-columns span, .dm-rows span {
+  flex: 1;
+  position: relative;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+.dm-columns span { padding-bottom: 6px }
+.dm-rows span { padding-right: 6px }
+.dm-mark { color: var(--blue); font-weight: 690 }
+.dm-columns i, .dm-rows i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 3 }
+.dm-columns i::before, .dm-rows i::before, .dm-columns span::after, .dm-rows span::after {
+  content: "";
+  position: absolute;
+  background: var(--dm-rule);
+}
+.dm-columns span::after { bottom: 0; left: 50%; width: 1px; height: 4px }
+.dm-rows span::after { right: 0; top: 50%; width: 4px; height: 1px }
+.dm-columns .dm-mark::after, .dm-rows .dm-mark::after { background: var(--blue) }
+.dm-columns i::before { bottom: 0; left: 32%; width: 36%; height: 2px; background: var(--blue) }
+.dm-rows i::before { right: 0; top: 32%; width: 2px; height: 36%; background: var(--blue) }
+
+/* Type is set above the routes. Its matching paper colour leaves a small clear
+   space around every number, even when a route is passing through that cell. */
+.dm-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--dm-w), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--dm-h), minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: var(--dm-ratio);
+  min-height: calc(var(--dm-h) * 32px);
+  outline: 1px solid var(--dm-rule);
+  outline-offset: -.5px;
+}
+.dm-tile {
+  --dm-fill: var(--dm-stock);
+  --dm-fg: var(--sub);
+  display: grid;
+  position: relative;
+  place-items: center;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  background: var(--dm-fill);
+  font: 500 var(--dm-font)/1.05 var(--mono);
+  color: var(--dm-fg);
+  user-select: none;
+  transition: color var(--dm-speed), background-color var(--dm-speed);
+}
+.dm-tile:not(:disabled):active { scale: none }
+.dm-tile[aria-disabled=true] { cursor: default }
+.dm-seen { --dm-fill: var(--dm-visited); --dm-fg: var(--ink); font-weight: 565 }
+.dm-empty { --dm-fg: var(--quiet) }
+.dm-aligned { --dm-fill: color-mix(in srgb, var(--blue) 7%, var(--paper)) }
+.dm-out { --dm-fg: var(--quiet); --dm-fill: color-mix(in srgb, var(--sub) 7%, var(--paper)); font-weight: 400 }
+.dm-on { --dm-fill: var(--dm-focus); --dm-fg: var(--blue); font-weight: 665 }
+.dm-risk { --dm-fg: var(--orange); --dm-fill: color-mix(in srgb, var(--orange) 8%, var(--paper)) }
+.dm-risk.dm-on { --dm-fill: color-mix(in srgb, var(--orange) 15%, var(--paper)) }
+.dm-digit {
+  position: relative;
+  z-index: 4;
+  max-width: 100%;
+  min-width: 1.15em;
+  padding: 1px 2px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--dm-fill);
+  transition: background-color var(--dm-speed), color var(--dm-speed);
+}
+.dm-digit:empty { display: none }
+.dm-single .dm-digit {
+  min-width: min(100%, 1.58em);
+  padding: .21em .19em;
+  border-radius: 3px;
+  background: var(--blue);
+  color: var(--paper);
+}
+.dm-single.dm-risk .dm-digit { background: var(--orange) }
+.dm-tile.dm-preview::after, .dm-tile[aria-disabled=false]:hover::after, .dm-tile:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 1.5px solid var(--blue);
+  pointer-events: none;
+}
+.dm-tile:focus-visible { outline: none }
+.dm-tile:focus-visible::after { border-width: 2px }
+.dm-tile[aria-disabled=false]:active { --dm-fill: color-mix(in srgb, var(--blue) 18%, var(--paper)) }
+.dm-countdown {
+  position: absolute;
+  inset-inline: 10px;
+  z-index: 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding-bottom: 1px;
+  pointer-events: none;
+  font: 470 .8rem/1.35 var(--ui);
+  color: var(--sub);
+}
+.dm-countdown span { background: var(--dm-stock); padding-inline: 6px }
+.dm-countdown i, .dm-countdown b { display: block; width: 100%; height: 1.5px }
+.dm-countdown i { background: var(--dm-guide) }
+.dm-countdown b { background: var(--blue); transform-origin: left }
+
+.dm-traces, .dm-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dm-traces { z-index: 2; overflow: hidden; stroke: var(--blue) }
+.dm-traces :is(.dm-gridlines, .dm-history, .dm-next, .dm-equality) { vector-effect: non-scaling-stroke }
+.dm-traces .dm-gridlines { stroke-width: .9px; stroke: var(--dm-guide); stroke-linecap: butt }
+.dm-links { z-index: 3; stroke-width: 1.5; overflow: visible }
+.dm-links g { transition: opacity var(--dm-speed) }
+.dm-halo { stroke: var(--dm-stock); stroke-width: 3px }
+.dm-history { stroke: var(--blue); stroke-width: 1.3px; opacity: .5 }
+.dm-next { stroke: var(--sub); stroke-width: 1px; stroke-dasharray: 3 4; opacity: .58 }
+.dm-thread { stroke: var(--blue); stroke-width: 1.75px }
+.dm-pulse { stroke-width: 5px }
+.dm-legal, .dm-violation { stroke: var(--blue); stroke-width: 1.6px }
+.dm-violation { stroke: var(--orange) }
+.dm-equality { stroke: var(--sub); stroke-width: 1.2px; stroke-dasharray: 4 4 }
+.dm-scan { stroke-width: 1.4px }
+
+/* Marginal calculations use the same baseline and rule as the coordinate field. */
+.dm-instrument { flex: 0 1 242px; min-width: 216px; display: grid; gap: 11px; align-content: center }
+.dm-label {
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--dm-rule);
+  font: 575 .9rem/1.5 var(--ui);
+  color: var(--ink);
+}
+.dm-label span { font: 480 .815rem/1.4 var(--mono); color: var(--sub) }
+.dm-label strong { color: var(--blue); font-family: var(--mono) }
+.dm-hint { font: 450 .79rem/1.5 var(--ui); color: var(--sub); text-align: center }
+.dm-instrument .dm-hint { padding-top: 8px; border-top: 1px solid var(--dm-guide) }
+.dm-relation { color: var(--body); font: 500 .88rem/1.55 var(--mono); gap: 7px }
+.dm-relation strong { color: var(--blue); font-weight: 600 }
+.dm-mini { width: 100%; max-height: 140px; overflow: visible }
+.dm-mini text { text-anchor: middle; font: 510 14px var(--mono); fill: var(--body) }
+.dm-mini .dm-hit { fill: var(--blue); font-weight: 650 }
+.dm-mini .dm-ordinal { fill: var(--paper); font-weight: 660 }
+.dm-rail { stroke: var(--dm-rule); stroke-width: 1; fill: none }
+.dm-memory { overflow: hidden; padding: 3px 0; min-width: 0 }
+.dm-memory > div { display: flex }
+.dm-memory span {
+  flex: none;
+  width: 100%;
+  white-space: nowrap;
+  display: grid;
+  gap: 5px;
+  text-align: center;
+  font: 500 .81rem/1.45 var(--mono);
+}
+.dm-memory small { font: inherit; color: var(--sub) }
+.dm-memory b { padding: 8px 0; border-block: 1px solid var(--dm-guide); font-weight: 550 }
+.dm-memory .dm-chosen b { border-color: var(--blue); background: var(--dm-visited); color: var(--blue) }
+.dm-memory .dm-chosen small { color: var(--blue) }
+.dm-queue { position: relative; height: 119px; margin-block: -7px }
+.dm-queue button, .dm-instrument .dm-sort {
+  display: grid;
+  grid-template-columns: 36px 1fr 1.3fr;
+  align-items: center;
+  justify-items: center;
+  gap: 0;
+}
+.dm-queue button {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(100% / 3);
+  font: 495 .89rem/1 var(--mono);
+  color: var(--body);
+}
+.dm-queue button[aria-current] { color: var(--blue); font-weight: 630 }
+.dm-queue button[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 25% auto 25% 0;
+  width: 2px;
+  background: var(--blue);
+}
+.dm-queue button:hover, .dm-queue .dm-picked:not([aria-current]) { background: var(--dm-visited); color: var(--blue) }
+.dm-queue small, .dm-queue b { color: inherit; font-weight: inherit }
+.dm-deps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 34px);
+  gap: 28px;
+  margin-block: 1px;
+  font: 500 .94rem/1.35 var(--mono);
+}
+.dm-deps > * { position: relative; display: flex; justify-content: center; align-items: center; gap: 6px }
+.dm-above { grid-column: 2 }
+.dm-above svg { position: absolute; top: calc(100% + 3px) }
+.dm-left svg { position: absolute; left: calc(100% + 3px) }
+.dm-deps b { color: var(--blue); font-weight: 650; border-block: 1px solid currentColor }
+
+@container dm (max-width: 585px) {
+  .dm-body:not(.dm-pair) { flex-direction: column; gap: 18px }
+  .dm-instrument { flex: none; width: min(100%, 255px); min-width: 0; gap: 7px }
+  .dm-mini { max-height: 124px }
+  .dm-queue { height: 108px; margin-block: -4px }
+  .dm-caption { margin-bottom: 11px; font-size: .875rem }
+  .dm-footer { font-size: .825rem; margin-top: 12px }
+  .dm-tile { font-size: .875rem }
+}
+@container dm (max-width: 530px) {
+  .dm-pair { flex-direction: column; gap: 27px }
+  .dm-pair .dm-board { max-height: calc(var(--dm-h) * 38px) }
+  .dm-pair .dm-right .dm-title { order: 1; margin: 4px 0 0 }
+  .dm-pair .dm-right .dm-plate { grid-template-rows: auto 28px }
+  .dm-pair .dm-right .dm-origin, .dm-pair .dm-right .dm-columns { grid-row: 2 }
+  .dm-pair .dm-right .dm-origin { grid-column: 1; margin-block: 4px 0 }
+  .dm-pair .dm-right .dm-origin svg { transform: scaleY(-1) }
+  .dm-pair .dm-right .dm-origin i:first-child { bottom: auto; top: -1px }
+  .dm-pair .dm-right .dm-origin i:last-child { top: auto; bottom: 0 }
+  .dm-pair .dm-right .dm-columns { grid-column: 2 }
+  .dm-pair .dm-right .dm-columns span { padding: 6px 0 0 }
+  .dm-pair .dm-right .dm-columns i::before, .dm-pair .dm-right .dm-columns span::after { bottom: auto; top: 0 }
+  .dm-readout { margin-top: 7px }
+}
+@container dm (max-width: 350px) {
+  .dm-caption { gap: 4px 10px; margin-bottom: 8px }
+  .dm-readout strong { font-size: .86rem }
+}
+.reduced .dm-matrix *, .reduced .dm-matrix *::before { transition: none !important }
+@media (prefers-reduced-motion: reduce) {
+  .dm-matrix *, .dm-matrix *::before { transition: none !important }
+}

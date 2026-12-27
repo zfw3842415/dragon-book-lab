@@ -1,0 +1,57 @@
+.ask-experiment{
+  position:absolute;z-index:1;right:var(--panel-gap);top:19px;display:flex;align-items:center;
+  gap:6px;color:var(--blue);font-size:.87rem;font-weight:560;padding:6px 11px;border-radius:18px;
+  background:var(--pale);min-height:35px;white-space:nowrap
+}
+.ask-experiment:hover{background:var(--blue-pale)}
+.player:has(.ask-experiment) .guide-content h2{padding-right:105px;line-height:1.7}
+.pane.challenge[data-slot=dialog-content]{
+  padding:0;gap:0;display:block;max-width:min(1050px,95vw);width:95vw;
+  max-height:94dvh;border:0;border-radius:25px;overscroll-behavior:contain;overflow-y:auto;
+}
+.inquiry-lead{padding:20px 54px 17px 26px}
+.inquiry-lead>span,.inquiry-result>div:first-child,.inquiry-narrator>div,.inquiry-actions{display:flex;align-items:center;gap:7px}
+.inquiry-lead>span{font-size:.875rem;color:var(--blue);font-weight:590}
+.inquiry-lead h2{font-size:1.17rem;line-height:1.65;margin-top:5px;font-weight:620}
+.inquiry-stage{border-block:1px solid var(--line)}
+.inquiry-stage .stage-body{padding-block:16px;min-height:240px}
+.inquiry-stage .stage-body.view-machine{max-width:820px;margin-inline:auto;width:100%}
+.stage.inquiry-stage.studio-stage{background:#1d1f23;color:#f7f7f8}
+.stage.inquiry-stage.studio-stage::before,.stage.inquiry-stage.studio-stage::after{content:none}
+.inquiry-stage .stage-body{min-width:0}
+.inquiry-narrator{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:8px 22px 9px;gap:6px 12px;min-height:52px;color:var(--sub);background:color-mix(in srgb,var(--paper) 63%,transparent);font-size:.92rem}
+.inquiry-narrator>div:first-child{color:var(--body)}
+.inquiry-narrator div:first-child svg{color:var(--blue)}
+.inquiry-narrator .micro-transport{margin-left:auto;gap:1px}
+.micro-transport .tool{border-radius:50%;background:var(--fog);width:32px;min-width:32px;height:32px}
+.micro-transport .tool:nth-child(2){color:var(--blue);margin-inline:5px}
+.micro-transport .tool svg.lucide{width:16px;height:16px}
+.micro-transport small{margin-left:10px;font-variant-numeric:tabular-nums;min-width:42px}
+.inquiry-responses{padding:21px 24px 17px}
+.inquiry-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.inquiry-options button{display:flex;align-items:center;gap:10px;border-radius:14px;border:1px solid var(--strong-line);font-size:.934rem;padding:11px 13px;text-align:left;color:var(--body)}
+.inquiry-options button b{font-weight:530}
+.inquiry-options button span{display:grid;place-items:center;flex:none;border-radius:50%;width:25px;height:25px;font-family:var(--mono);font-size:.86rem;font-weight:540;background:var(--fog);color:inherit}
+.inquiry-options button:enabled:hover,.inquiry-options button.chosen{border-color:var(--blue);color:var(--blue);background:var(--pale)}
+.inquiry-options button.yes,.inquiry-options button.no{border-color:color-mix(in srgb,currentColor 55%,var(--paper));background:color-mix(in srgb,currentColor 7%,var(--paper));color:var(--green)}
+.inquiry-options button.no{color:var(--red)}
+.inquiry-options button.chosen span,.inquiry-options button.yes span{background:var(--paper)}
+.inquiry-help{margin-top:12px;color:var(--sub);font-size:.875rem}
+.inquiry-result{margin-top:16px;line-height:1.8}
+.inquiry-result>div:first-child{font-weight:630;color:var(--blue)}
+.inquiry-result>div.positive{color:var(--green)}
+.inquiry-result p{color:var(--body);margin-top:3px}
+.inquiry-actions{margin-top:12px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:710px){
+ .ask-experiment{right:14px;top:13px;font-size:.8125rem;padding-inline:9px}
+ .pane.challenge[data-slot=dialog-content]{border-radius:19px;padding:0}
+ .inquiry-lead{padding:16px 36px 13px 16px}
+ .inquiry-lead h2{font-size:1rem}
+ .inquiry-responses{padding:14px}
+ .inquiry-options{grid-template-columns:1fr;gap:8px}
+ .inquiry-options button{padding:9px 12px}
+ .inquiry-narrator{padding:7px 13px}
+ .inquiry-actions{justify-content:space-between;gap:4px}
+ .inquiry-actions [data-slot=button]{font-size:.83rem;padding-inline:9px}
+ .player:has(.ask-experiment) .guide-content h2{padding-right:89px;line-height:1.62}
+}

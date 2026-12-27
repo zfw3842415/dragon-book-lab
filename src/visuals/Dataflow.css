@@ -1,0 +1,247 @@
+/* Chapter 9 uses the same ink for a quantity in code, on a wire and at a join. */
+.d9 {
+  --scene:#f7f8fa;
+  --d9-rule:color-mix(in srgb,var(--sub) 23%,transparent);
+  --d9-wire:color-mix(in srgb,var(--sub) 55%,var(--scene));
+  --d9-flow:color-mix(in srgb,var(--body) 73%,var(--scene));
+  --d9-wash:color-mix(in srgb,var(--blue) 6%,transparent);
+  --d9-hover:color-mix(in srgb,var(--ink) 4%,transparent);
+  width:min(100%,1040px);min-width:0;margin:auto;isolation:isolate;container:d9 / inline-size;
+  color:var(--body);font:400 14px/1.45 var(--ui);font-variant-numeric:tabular-nums;
+}
+.dark .d9 {--scene:#161a21}
+.d9 code,.d9 b {font-weight:560}
+.d9 button {transition:color var(--d9-t),background-color var(--d9-t),border-color var(--d9-t)}
+.d9 button:focus-visible {outline:2px solid var(--blue);outline-offset:2px;z-index:4}
+.d9 button:not(:disabled):active {scale:1}
+.d9 [data-mark] {color:var(--blue);text-decoration:underline 1.5px;text-underline-offset:3px;font-weight:700}
+.d9-split {display:grid;align-items:center;justify-content:center;gap:14px 22px}
+.d9-map,.d9-side,.d9-constants,.d9-numbering {min-width:0;display:flex;flex-direction:column;align-items:center}
+.d9-side {justify-self:center;width:min(100%,455px);padding:var(--d9-padding);border:solid var(--d9-rule);border-width:var(--d9-divider)}
+.d9-head,.d9-head>span,.d9-info,.d9-hint,.d9-legend,.d9-delta,.d9-algebra {
+  display:flex;align-items:center;justify-content:center;gap:7px
+}
+.d9-head {width:100%;min-height:26px;justify-content:space-between;column-gap:8px;row-gap:3px;flex-wrap:wrap}
+.d9-head strong {font-size:14px;line-height:1.5;font-weight:600;color:var(--ink)}
+.d9-head>span {font-size:13px;font-weight:460;color:var(--sub)}
+.d9-map>.d9-head {max-width:530px;margin-bottom:7px;padding-inline:4px}
+.d9-info,.d9-hint,.d9-legend {flex-wrap:wrap;color:var(--sub);min-height:24px;text-align:center;font-size:13px}
+.d9-info code {color:var(--body);font-size:13px;font-weight:500}
+.d9-side>.d9-info {width:100%;padding-top:10px;margin-top:11px;border-top:1px solid var(--d9-rule)}
+.d9-hint {margin-top:5px}
+.d9-plot {position:relative;flex:none;max-width:100%;isolation:isolate}
+.d9-lines {position:absolute;inset:0;overflow:visible;pointer-events:none}
+.d9-packet {font:670 12px var(--mono)}
+.d9-pin,.d9-wire-label,.d9-top,.d9-lane-title {position:absolute;translate:-50% -50%;white-space:nowrap}
+.d9-wire-label,.d9-top,.d9-lane-title {
+  pointer-events:none;font-size:12px;line-height:1.3;font-weight:500;
+  background:var(--scene);color:var(--sub);padding:2px 4px
+}
+.d9-block,.d9-vertex,.d9-pair,.d9-value,.d9-op,.d9-start,.d9-dom-node,.d9-token {
+  display:flex;align-items:center;justify-content:center;color:var(--ink);
+}
+.d9 button.d9-pin:hover,.d9-costs button:hover,.d9-dom-grid button:hover,.d9-num-row:hover,.d9-path-list button:hover {
+  color:var(--blue);background-color:var(--d9-hover)
+}
+
+/* An instruction and its IN / OUT sets share a single rule, as in a listing. */
+.d9-block {flex-direction:column;gap:3px;padding:4px 7px;font:500 clamp(12px,2.65cqw,14px)/1.28 var(--mono)}
+.d9-block[data-small] {padding-inline:4px;font-size:12px}
+.d9-block[aria-pressed=true],.d9-op[aria-pressed=true] {background-color:var(--d9-wash)}
+.d9-stmt,.d9-io {width:100%;display:flex;align-items:center;justify-content:space-between;gap:3px}
+.d9-stmt {padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--d9-wire);font-weight:600}
+.d9-stmt b {font-size:15px;font-weight:700}
+.d9-block[aria-pressed=true] .d9-stmt {border-color:var(--blue);color:var(--blue)}
+.d9-block[data-origin] .d9-stmt span,.d9-block[data-origin] .d9-stmt b {color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.d9-io {min-height:17px;color:var(--body)}
+.d9-io small {color:var(--sub);font-size:12px;font-weight:450}
+.d9-io[data-feed] small,.d9-block[aria-pressed=true] .d9-io>span {color:var(--blue);font-weight:600}
+.d9-provenance {display:grid;position:relative;align-items:end;width:100%;margin-top:6px;min-height:203px}
+.d9-provenance::after {content:"";position:absolute;inset:auto 0 var(--d9-pitch);border-bottom:1px solid var(--d9-rule);pointer-events:none}
+.d9-labels>* {display:flex;align-items:center;height:29px;font:500 12.5px var(--mono);color:var(--sub)}
+.d9-labels code {height:var(--d9-pitch)}
+.d9-labels span,.d9-column code {border-bottom:1px solid var(--d9-rule)}
+.d9-labels span {font:440 12px var(--ui)}
+.d9-labels code:nth-last-child(4) {color:var(--ink)}
+.d9-labels code:last-child {color:var(--blue);font-weight:630}
+.d9-column {display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;color:var(--sub)}
+.d9-column code {display:block;width:100%;height:29px;font:540 13px/28px var(--mono)}
+.d9-column svg {overflow:visible;pointer-events:none}
+.d9-column text {font:600 14px var(--mono)}
+.d9-column[data-lit] {background:var(--d9-wash)}
+.d9-column[data-lit] code {color:var(--blue);font-weight:700;border-color:var(--blue)}
+.d9-delta {flex-wrap:wrap;min-height:22px;margin-top:9px;gap:6px;color:var(--sub);font-size:12.5px}
+.d9-delta code:last-child {color:var(--blue)}
+
+/* A lattice cover is an edge. Its two operand paths use solid and broken ink. */
+.d9-vertex,.d9-dom-node {border:1px solid var(--d9-wire);border-radius:50%;background:var(--scene);font:600 15px/1 var(--mono)}
+.d9-vertex {flex-direction:column;gap:5px}
+.d9-vertex[data-part=first] {color:var(--blue);border-color:var(--blue)}
+.d9-vertex[data-part=second] {border:1.5px dashed var(--body)}
+.d9 .d9-vertex[data-part=answer],.d9 .d9-dom-node[aria-pressed=true] {color:white;background-color:var(--button);border-color:var(--button)}
+.d9 .d9-vertex[data-part=answer]:hover,.d9 .d9-dom-node[aria-pressed=true]:hover {color:white;background-color:var(--button)}
+.d9-marks {display:flex;gap:2px}
+.d9-marks i {width:6px;height:2px;background:currentColor;opacity:.18}
+.d9-marks i[data-bit] {opacity:1}
+.d9-top {padding:0}
+.d9-path-list {width:100%;margin:9px 0 11px}
+.d9-path-list>div,.d9-path-list button {
+  display:grid;grid-template-columns:46px repeat(3,minmax(0,1fr)) 62px;align-items:center;
+  width:100%;min-height:33px;text-align:center;border-bottom:1px solid var(--d9-rule)
+}
+.d9-path-list>div {color:var(--sub);font-size:12px;min-height:28px}
+.d9-path-list>div span:nth-child(2) {grid-column:span 3}
+.d9-path-list button {font:500 13px var(--mono);color:var(--sub)}
+.d9-path-list button[data-past] {color:var(--ink)}
+.d9-path-list button[aria-current=step] {color:var(--blue);background:var(--d9-wash);box-shadow:inset 2px 0 var(--blue)}
+.d9-path-list button code {font-size:14px}
+.d9-bit {font-size:14px;color:var(--d9-wire)}
+.d9-empty {grid-column:span 3}
+.d9-bit[data-bit] {color:inherit}
+.d9-algebra {min-height:36px;gap:10px;font-size:17px}
+.d9-algebra>span {font-size:14px;color:var(--sub)}
+.d9-operand {text-decoration:underline dashed 1px;text-underline-offset:5px}
+.d9-answer {color:var(--blue);border-bottom:2px solid var(--blue);min-width:28px;text-align:center}
+
+/* Paired constants. The rules separate variables, then results, without panels. */
+.d9-constants {gap:9px}
+.d9-circuit {width:100%}
+.d9-circuit+.d9-circuit {padding-top:11px;border-top:1px solid var(--d9-rule)}
+.d9-circuit .d9-head strong {color:var(--sub);font-weight:500}
+.d9-circuit[data-active] .d9-head strong {color:var(--ink);font-weight:630}
+.d9-pair,.d9-value {gap:clamp(4px,1.1cqw,13px);font-size:clamp(12px,2.55cqw,14px);color:var(--body)}
+.d9-pair {border-bottom:1px solid var(--d9-rule)}
+.d9-pair>span,.d9-value>span {font-size:12px;color:var(--sub)}
+.d9-pair svg {color:var(--sub)}
+.d9-pair[data-hot] {border-color:var(--blue)}
+.d9-pair[aria-pressed=true],.d9-value[aria-pressed=true] {background-color:var(--d9-wash);border-color:var(--blue)}
+.d9-value {flex-direction:column;gap:5px;border-left:1px solid var(--d9-wire);color:var(--sub)}
+.d9-value code {font-size:clamp(15px,2.55cqw,19px)}
+.d9-value[data-value=unknown] {color:var(--orange);border-color:currentColor}
+.d9-value[data-value=constant] {color:var(--blue);border-color:currentColor}
+.d9-constants>.d9-info {gap:4px 16px}
+.d9-constants>.d9-info code {font-size:14px;color:var(--blue)}
+
+/* Critical edges, path costs and dominators. */
+.d9-start {font-size:12px;font-weight:550}
+.d9-op {flex-direction:column;gap:5px;border-top:1px solid var(--d9-wire);font-size:clamp(12px,3.2cqw,14px)}
+.d9-op span {font-size:12px;color:var(--sub)}
+.d9-op[aria-pressed=true] {border-color:var(--blue)}
+.d9-op[aria-pressed=true] code {color:var(--blue)}
+.d9-costs {width:100%;margin:12px 0}
+.d9-costs button,.d9-cost {
+  display:grid;align-items:center;gap:5px;grid-template-columns:57px minmax(0,1fr) 36px;
+  font-size:12px;color:var(--sub);text-align:left
+}
+.d9-costs button {width:100%;min-height:41px;padding:6px 2px;border-top:1px solid var(--d9-rule)}
+.d9-costs button:last-child {border-bottom:1px solid var(--d9-rule)}
+.d9-costs button>span {white-space:nowrap}
+.d9-costs button code {font-size:12px;text-align:center}
+.d9-costs button b,.d9-cost>code {font:620 14px var(--mono);text-align:right;color:var(--body)}
+.d9-costs button[aria-pressed=true] {color:var(--blue);background:var(--d9-wash)}
+.d9-cost {width:100%;padding:2px;min-height:30px}
+.d9-cost>div {height:6px;background:var(--d9-rule)}
+.d9-cost>div>i {display:block;height:100%;background:var(--body)}
+.d9-cost+.d9-cost>div>i {background:var(--blue)}
+.d9-dom-node {font-size:16px}
+.d9-dom-node[data-linked]:not([aria-pressed=true]) {color:var(--blue);border-color:var(--blue)}
+.d9-dom-node[data-head]::after {content:'';position:absolute;inset:3px;border-radius:50%;border:1px solid currentColor}
+.d9-dom-grid {width:100%;margin:10px 0 0}
+.d9-dom-grid button {
+  min-height:34px;width:100%;display:grid;align-items:center;grid-template-columns:30px repeat(6,minmax(0,1fr));
+  border-top:1px solid var(--d9-rule);text-align:center
+}
+.d9-dom-grid button>b {font:640 14px/22px var(--mono);color:var(--sub);border-right:1px solid var(--d9-rule)}
+.d9-dom-grid button[data-updated]>b {color:var(--blue)}
+.d9-dom-grid button[aria-pressed=true] {background:var(--d9-wash);box-shadow:inset 2px 0 var(--blue)}
+.d9-dom-bit {position:relative;display:grid;place-items:center;height:24px;font:520 14px var(--mono);color:var(--d9-wire)}
+.d9-dom-bit[data-bit] {color:var(--body)}
+.d9-dom-grid button[aria-pressed=true] .d9-dom-bit[data-bit] {color:var(--blue);font-weight:660}
+.d9-dom-bit i {position:absolute;inset:0;display:grid;place-items:center;font-style:normal;text-decoration:line-through;color:var(--orange)}
+
+/* Each definition stays on its variable's baseline. */
+.d9-token {font:600 clamp(12px,2.85cqw,15px) var(--mono);background:var(--scene)}
+.d9-token[data-phase=out] {color:var(--blue)}
+.d9-token[data-phase=dead] {color:var(--sub);text-decoration:line-through;text-decoration-color:var(--orange);text-decoration-thickness:1.5px}
+.d9-token[data-phase=next] {color:var(--sub);font-weight:420}
+.d9-token[aria-current=step] {border-bottom:2px solid var(--blue)}
+.d9-summary {display:grid;width:100%;margin:11px 0 0}
+.d9-summary>div {display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;padding-block:8px;min-height:49px;gap:6px}
+.d9-summary>div+div {border-top:1px solid var(--d9-rule)}
+.d9-summary code {color:var(--sub);font-size:12.5px}
+.d9-summary>div>span {font:560 14px var(--mono);display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px}
+.d9-summary b {min-width:23px;line-height:25px}
+.d9-summary [data-row=KILL] b {color:var(--orange)}
+.d9-summary [data-row=GEN] b,.d9-summary [data-row=出口] b {color:var(--blue)}
+
+/* The numerical reading follows the crosshair. */
+.d9-scrub,.d9-scrub .d9-index {touch-action:pan-y;user-select:none;cursor:ew-resize}
+.d9-scrub {max-width:100%}
+.d9-tick {font:470 12px var(--mono);fill:var(--sub)}
+.d9-reading {font:650 13px var(--mono);fill:var(--blue);paint-order:stroke;stroke:var(--scene);stroke-width:4px}
+.d9-index {display:grid;align-items:end;padding-bottom:2px;color:var(--body);font:530 13px var(--mono)}
+.d9-index>span {display:grid;place-items:center;height:23px}
+.d9-index[aria-current=step]>span {color:var(--blue);font-weight:690;border-bottom:2px solid var(--blue)}
+.d9 button.d9-index:hover {background-color:var(--d9-wash)}
+.d9-legend {gap:6px 13px;font-size:12px}
+.d9-legend span:not(:last-child) {display:inline-flex;align-items:center;gap:5px}
+.d9-legend span:not(:last-child)::before {content:'';width:15px;height:2px;background:var(--blue)}
+.d9-legend span:nth-child(2)::before {height:1px;background:var(--body)}
+.d9-formulas>div:not(.d9-head,.d9-info) {display:grid;gap:4px;width:100%;margin-top:14px}
+.d9-formulas>div:not(.d9-head,.d9-info)>span {color:var(--sub);font-size:12.5px}
+.d9-formulas>div:not(.d9-head,.d9-info)>code {font-size:14px;line-height:1.4}
+.d9-formulas>div:nth-child(3) code {color:var(--blue)}
+
+/* Identical value numbers share a continuous line through the listing. */
+.d9-numbering {gap:6px}
+.d9-number-key,.d9-num-row {width:100%;display:grid;align-items:center;grid-template-columns:var(--d9-cols);text-align:center}
+.d9-number-key {font-size:13px;font-weight:500;color:var(--sub);min-height:33px;border-bottom:1px solid var(--d9-rule)}
+.d9-num-row {position:relative;font-size:clamp(12.5px,2.4cqw,14px);white-space:nowrap}
+.d9-num-row small {font:480 12px var(--mono);color:var(--quiet)}
+.d9-num-row>span {display:flex;align-items:center;justify-content:center;color:var(--sub)}
+.d9-num-row>span:last-child {font-size:12.5px}
+.d9-num-row b {font:590 14px var(--mono);color:var(--body);background:var(--scene);padding:1px 4px}
+.d9-num-row[data-linked] b,.d9-num-row[data-linked] code {color:var(--blue)}
+.d9-num-row b[data-reused] {text-decoration:underline;text-underline-offset:3px}
+.d9-row-light {position:absolute;inset:0 0 auto;pointer-events:none;background:var(--d9-wash);border-left:2px solid var(--blue)}
+.d9-num-row[aria-current=step] code {font-weight:650}
+.d9-num-row[data-lost] code:last-of-type {color:var(--sub);text-decoration:line-through;text-decoration-color:var(--orange)}
+.d9-num-row[data-lost]>span:last-child {color:var(--orange)}
+.d9-numbering>.d9-info {margin-top:5px}
+
+@container d9 (width >= 850px) {
+  .d9-head strong {font-size:15px}
+  .d9-head>span,.d9-info,.d9-info code,.d9-hint {font-size:13.5px}
+  .d9-costs button code {font-size:13px}
+  .d9-formulas>div:not(.d9-head,.d9-info)>code {font-size:15px}
+}
+@container d9 (width < 620px) {
+  .d9-split {row-gap:11px}
+  .d9-map>.d9-head {margin-bottom:2px}
+  .d9-constants>.d9-info {font-size:12px}
+}
+@container d9 (width < 496px) {
+  .d9-pair {flex-direction:column;gap:2px}
+  .d9-circuit .d9-head strong {font-size:13px}
+  .d9-constants {gap:6px}
+  .d9-head strong {font-size:13.5px}
+  .d9-head>span {font-size:12px}
+  .d9-side>.d9-info {font-size:12.5px}
+  .d9-op {font-size:12px}
+}
+@container d9 (width < 390px) {
+  .d9-head {padding-inline:1px}
+  .d9-map>.d9-head {padding-inline:2px}
+  .d9-legend {gap:5px 9px}
+  .d9-wire-label {padding-inline:2px}
+  .d9-num-row b {font-size:13px}
+}
+@container d9 (width < 315px) {
+  .d9-head strong {font-size:12.5px}
+  .d9-circuit .d9-head strong {font-size:12px}
+  .d9-head {column-gap:5px}
+  .d9-num-row code,.d9-num-row b {font-size:12px}
+  .d9-hint {font-size:12px}
+  .d9-legend span:not(:last-child)::before {width:10px}
+}
+.d9[data-static] *,.reduced .d9 * {animation:none!important;transition:none!important}

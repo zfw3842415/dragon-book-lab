@@ -1,0 +1,241 @@
+.dgx-root {
+  width: min(100%, 1110px);
+  min-width: 0;
+  container: dgx / inline-size;
+  --dgx-wire: color-mix(in srgb, var(--sub) 67%, var(--scene));
+  --dgx-outline: color-mix(in srgb, var(--sub) 44%, var(--scene));
+  --dgx-focus: color-mix(in srgb, var(--blue) 5%, var(--paper));
+}
+.dgx-board {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.dgx-header, .dgx-heading, .dgx-neighbors, .dgx-zoom, .dgx-tape, .dgx-board button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dgx-header { justify-content: space-between; gap: 14px }
+.dgx-caption, .dgx-footer {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  color: var(--ink);
+  font-size: .938rem;
+  font-weight: 510;
+}
+.dgx-caption { min-width: 0; font-family: var(--mono); font-variant-ligatures: none }
+.dgx-footer { align-self: center; color: var(--sub); text-align: center; font-weight: 460 }
+.dgx-legend {
+  display: inline-block;
+  margin-inline-start: 14px;
+  font: 440 .875rem/1.55 var(--ui);
+  color: var(--sub);
+}
+.dgx-board button {
+  min-height: 30px;
+  justify-content: center;
+  color: var(--sub);
+  font-size: .813rem;
+  font-weight: 500;
+  border-radius: 4px;
+}
+.dgx-board button:disabled { opacity: .42 }
+.dgx-board button:enabled:hover { color: var(--blue) }
+.dgx-board button.dgx-term {
+  min-height: 0;
+  display: inline;
+  line-height: inherit;
+  font-size: inherit;
+  font-family: var(--mono);
+  font-weight: 580;
+  color: var(--body);
+  text-decoration: underline dotted var(--dgx-outline);
+  text-underline-offset: .22em;
+  border-radius: 2px;
+}
+.dgx-board button.dgx-term:is(.is-on,:hover,:focus-visible) {
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1.4px;
+}
+.dgx-zoom {
+  gap: 0;
+  margin-left: auto;
+  flex: none;
+}
+.dgx-zoom button { min-width: 30px; line-height: 1; font-size: .75rem; font-variant-numeric: tabular-nums }
+.dgx-zoom button:nth-child(2) { min-width: 39px }
+.dgx-zoom button:enabled:hover, .dgx-close:hover { background: var(--hover) }
+
+.dgx-display { align-self: center; display: flex; align-items: center; max-width: 100% }
+.dgx-display button {
+  font-family: var(--mono);
+  font-size: clamp(.75rem, 3.7cqw, .875rem);
+  padding-inline: clamp(5px, 2.6cqw, 18px);
+  border-radius: 0;
+  color: var(--body);
+}
+.dgx-display button + button { border-inline-start: 1px solid var(--strong-line) }
+.dgx-display button:is(.is-on,:hover,:focus-visible) {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+.dgx-tape { justify-content: center; flex-wrap: wrap; gap: 0; font: 510 .938rem/1 var(--mono) }
+.dgx-tape span {
+  position: relative;
+  min-width: 27px;
+  padding: 7px 6px;
+  text-align: center;
+  color: var(--sub);
+  border-bottom: 1px solid var(--strong-line);
+  white-space: pre-wrap;
+}
+.dgx-tape span + span { border-left: 1px solid var(--line) }
+.dgx-tape [aria-current] { color: var(--blue); font-weight: 700 }
+.dgx-tape i { position: absolute; inset: auto 0 -1px; height: 2px; background: var(--blue) }
+
+.dgx-viewport {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+}
+.dgx-viewport.is-zoomed { overflow: auto; overscroll-behavior: contain; cursor: grab }
+.dgx-viewport.is-zoomed:active { cursor: grabbing }
+.dgx-viewport:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; border-radius: 5px }
+.dgx-surface { display: block; max-width: none; font-family: var(--mono); text-anchor: middle; overflow: hidden }
+.dgx-surface text { font-variant-ligatures: none; white-space: pre; pointer-events: none }
+.dgx-cable, .dgx-transfers, .dgx-edge-tag { pointer-events: none }
+
+/* Mask the lower stroke at crossings, leaving the path direction unambiguous. */
+.dgx-root .dgx-base { --dgx-cable: var(--dgx-wire) }
+.dgx-root .dgx-hot, .dgx-root .dgx-out { --dgx-cable: var(--blue) }
+.dgx-root .dgx-in { --dgx-cable: var(--body) }
+.dgx-arrow, .dgx-cable path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.dgx-arrow { stroke: var(--dgx-cable); stroke-width: 1.55 }
+.dgx-separation { stroke: var(--scene); stroke-width: 5 }
+.dgx-wire {
+  stroke: var(--dgx-cable);
+  stroke-width: 1.98;
+  transition: stroke var(--dgx-transition), stroke-width var(--dgx-transition);
+  transition-delay: var(--dgx-follow,0s);
+}
+.dgx-base .dgx-wire { stroke-width: 1.28 }
+.dgx-in .dgx-wire { stroke-width: 1.65 }
+.dgx-trace { stroke: var(--blue); stroke-width: 2.65 }
+.dgx-board.is-probing :is(.dgx-step,.dgx-arrival) { visibility: hidden }
+.dgx-board.is-probing .dgx-cable:not(.dgx-out) .dgx-wire { transition-delay: 0s }
+
+.dgx-tone-blue { --dgx-tint: var(--blue) }
+.dgx-tone-teal { --dgx-tint: var(--green) }
+.dgx-tone-amber { --dgx-tint: var(--orange) }
+.dgx-tone-rose { --dgx-tint: var(--red) }
+.dgx-tone-violet { --dgx-tint: var(--purple) }
+.dgx-tone-gray { --dgx-tint: var(--sub) }
+.dgx-vertex {
+  cursor: pointer;
+  color: var(--ink);
+  --dgx-fill: var(--paper);
+  --dgx-rim: var(--dgx-outline);
+  --dgx-weight: 1.12;
+}
+.dgx-vertex.is-marked {
+  --dgx-rim: color-mix(in srgb, var(--dgx-tint) 62%, var(--paper));
+  color: var(--dgx-tint);
+}
+.dgx-vertex.is-active {
+  --dgx-fill: color-mix(in srgb, var(--dgx-tint) 6%, var(--paper));
+  --dgx-rim: var(--dgx-tint);
+  --dgx-weight: 1.85;
+  color: var(--dgx-tint);
+}
+.dgx-vertex:is(.is-linked,.is-selected,:focus-visible,:hover) {
+  --dgx-rim: var(--blue);
+  --dgx-fill: var(--dgx-focus);
+  --dgx-weight: 1.85;
+  color: var(--blue);
+}
+.dgx-vertex.is-selected { --dgx-weight: 2.45 }
+.dgx-vertex[role="button"]:focus-visible { outline: none }
+.dgx-vertex:is(.is-selected,:focus-visible) .dgx-node-text { text-decoration: underline; text-underline-offset: .2em }
+.dgx-face {
+  fill: var(--dgx-fill);
+  stroke: var(--dgx-rim);
+  stroke-width: var(--dgx-weight);
+  stroke-linejoin: round;
+  transition: fill var(--dgx-transition), stroke var(--dgx-transition), stroke-width var(--dgx-transition);
+}
+.dgx-final { fill: none; stroke: currentColor; stroke-width: 1.2 }
+.dgx-rule { fill: none; stroke: var(--strong-line); stroke-width: 1 }
+.dgx-vertex:is(.is-selected,.is-active) .dgx-rule { stroke: color-mix(in srgb, currentColor 35%, var(--paper)) }
+.dgx-slot-text, .dgx-depth { font-weight: 470; fill: var(--sub) }
+.dgx-vertex:is(.is-selected,.is-active,.is-linked) .dgx-slot-text { fill: var(--ink); font-weight: 560 }
+.dgx-node-text { fill: currentColor; font-weight: 640; transition: fill var(--dgx-transition) }
+.dgx-vertex:is(.is-active,.is-linked) .dgx-node-text { font-weight: 720 }
+.dgx-more { stroke: var(--paper); fill: var(--blue); stroke-width: 1.2 }
+.dgx-arrival { fill: none; stroke: var(--blue); stroke-width: 1.9 }
+.dgx-edge-tag line { stroke: var(--dgx-outline); stroke-width: 1 }
+.dgx-edge-tag rect { fill: var(--scene) }
+.dgx-edge-tag text { fill: var(--sub); font-weight: 490 }
+.dgx-edge-tag.is-on text { fill: var(--blue); font-weight: 650 }
+.dgx-note { cursor: pointer }
+.dgx-note text { fill: var(--sub); font-weight: 480 }
+.dgx-note.is-active text { fill: var(--dgx-tint); font-weight: 620 }
+.dgx-note:is(.is-linked,:hover) text { fill: var(--blue); text-decoration: underline; text-underline-offset: .18em }
+.dgx-transfers text { fill: var(--blue); font-weight: 680; paint-order: stroke; stroke: var(--scene); stroke-width: 5px }
+
+/* Inspection is part of the drawing's footnotes, on the same surface. */
+.dgx-inspect {
+  width: min(100%, 740px);
+  align-self: center;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--strong-line);
+  font-size: .875rem;
+}
+.dgx-heading, .dgx-neighbors { flex-wrap: wrap; column-gap: 12px }
+.dgx-heading strong { color: var(--blue); font-family: var(--mono); font-size: .938rem }
+.dgx-heading code { color: var(--body) }
+.dgx-heading .dgx-locate { margin-left: auto; color: var(--blue); padding: 0 5px }
+.dgx-heading .dgx-locate:hover { text-decoration: underline; text-underline-offset: 3px }
+.dgx-heading .dgx-close { width: 30px }
+.dgx-heading .dgx-close:only-of-type { margin-left: auto }
+.dgx-lines { display: grid; margin: 4px 0; color: var(--body) }
+.dgx-lines span { display: inline-block; min-width: 29px; color: var(--quiet) }
+.dgx-neighbors { margin-top: 3px; color: var(--sub) }
+.dgx-neighbors button { gap: 5px; max-width: 100% }
+.dgx-neighbors .dgx-next span:first-child { color: var(--blue) }
+.dgx-neighbors .dgx-prev span:first-child, .dgx-neighbors code { color: var(--ink) }
+.dgx-neighbors button:is(:hover,:focus-visible) code { color: var(--blue); text-decoration: underline }
+.dgx-neighbors small { padding-left: 2px; color: var(--sub) }
+.dgx-neighbors button:disabled { opacity: 1 }
+
+@container dgx (max-width: 580px) {
+  .dgx-legend { display: block; margin: 2px 0 0; font-size: .813rem }
+}
+@container dgx (max-width: 460px) {
+  .dgx-header { gap: 5px 9px; flex-wrap: wrap }
+  .dgx-caption { font-size: .875rem; flex: 1 1 180px }
+  .dgx-footer { font-size: .875rem }
+  .dgx-tape span { min-width: 23px; padding: 7px 4px }
+  .dgx-zoom button { min-height: 32px; min-width: 32px }
+  .dgx-zoom { margin-inline-start: auto }
+}
+@container dgx (max-width: 305px) {
+  .dgx-header { justify-content: center; row-gap: 0 }
+  .dgx-caption { flex-basis: 100%; text-align: center }
+  .dgx-zoom { margin: 0 }
+}
+.reduced .dgx-board *, .dgx-board.is-still * { transition: none !important; animation: none !important }
+.reduced .dgx-trace, .reduced .dgx-arrival, .dgx-board.is-still .dgx-trace, .dgx-board.is-still .dgx-arrival { display: none }
+@media print {
+  .dgx-zoom { display: none }
+  .dgx-viewport.is-zoomed { overflow: visible }
+  .dgx-surface { width: 100% !important; height: 100% !important }
+}

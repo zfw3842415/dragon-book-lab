@@ -1,0 +1,104 @@
+.xp-plate {
+  --xp-hair: color-mix(in srgb, var(--ink) 21%, transparent);
+  --xp-cell: color-mix(in srgb, var(--ink) 12%, transparent);
+  --xp-mark: color-mix(in srgb, var(--blue) 11%, transparent);
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 256 / 112;
+  background: color-mix(in srgb, var(--paper) 97.5%, var(--ink));
+  color: var(--ink);
+  fill: currentColor;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 510;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.xp-plate text, .xp-plate tspan, .xp-plate circle { fill: currentColor; }
+.xp-plate .xp-blue { color: var(--blue); }
+.xp-plate .xp-note { color: var(--sub); }
+.xp-plate .xp-math { font: italic 18px Georgia, 'Times New Roman', serif; }
+.xp-plate .xp-soft { fill: var(--xp-mark); }
+.xp-plate .xp-rule, .xp-plate .xp-line, .xp-plate .xp-tip, .xp-plate .xp-trace {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+.xp-plate .xp-rule { stroke: var(--xp-hair); stroke-width: 1; }
+.xp-plate .xp-tip { stroke-width: 1.45; }
+.xp-plate .xp-trace {
+  --xp-key: xp-trace;
+  stroke: var(--blue);
+  stroke-width: 1.7;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.xp-plate .xp-state { --xp-key: xp-state; fill: var(--blue); opacity: 0; }
+.xp-plate .xp-set { --xp-key: xp-set; }
+.xp-plate .xp-fold { --xp-key: xp-fold; transform-origin: 80px 54px; }
+.xp-plate .xp-sub { --xp-key: xp-sub; opacity: 0; }
+.xp-plate .xp-reclaim { --xp-key: xp-wipe; }
+.xp-plate .xp-sweep, .xp-plate .xp-scan { opacity: 0; stroke: var(--blue); stroke-width: 1.6; }
+.xp-plate .xp-sweep { --xp-key: xp-sweep; }
+.xp-plate .xp-scan { --xp-key: xp-scan; }
+.xp-plate .xp-idle { fill: var(--xp-cell); }
+.xp-plate .xp-read { --xp-key: xp-read; fill: var(--blue); opacity: .8; }
+.xp-plate .xp-move-u { --xp-key: xp-u; }
+.xp-plate .xp-move-v { --xp-key: xp-v; }
+.xp-plate .xp-area { --xp-key: xp-area; }
+
+/* The enclosing gallery item owns both the pointer and the keyboard target. */
+@media (prefers-reduced-motion: no-preference) {
+  .feature-item:is(:hover, :focus-visible) .xp-plate .xp-act {
+    animation: var(--xp-key) var(--xp-for) cubic-bezier(.26,.74,.27,1) var(--xp-at) both;
+  }
+  .feature-item:is(:hover, :focus-visible) .xp-plate :is(.xp-scan,.xp-sweep,.xp-trace) {
+    animation-timing-function: linear;
+  }
+}
+:is(.reduce, .reduced) .xp-plate .xp-act { animation: none !important; }
+
+@keyframes xp-trace {
+  from { opacity: 1; stroke-dashoffset: 1; }
+  to { opacity: 1; stroke-dashoffset: 0; }
+}
+@keyframes xp-state {
+  0%,100% { opacity: 0; }
+  16%,79% { opacity: .2; }
+}
+@keyframes xp-set {
+  from { opacity: .2; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes xp-fold {
+  to { opacity: 0; transform: scale(.08); }
+}
+@keyframes xp-sub {
+  from { opacity: 0; transform: translate(64px,-18px); }
+  48% { opacity: 1; transform: translate(27px,-23px); }
+  to { opacity: 1; transform: translate(0); }
+}
+@keyframes xp-wipe { to { opacity: 0; } }
+@keyframes xp-sweep {
+  from { opacity: 0; transform: translateX(0); }
+  4%,96% { opacity: 1; }
+  to { opacity: 0; transform: translateX(230px); }
+}
+@keyframes xp-scan {
+  from { opacity: 0; transform: translateX(0); }
+  4%,96% { opacity: 1; }
+  to { opacity: 0; transform: translateX(158px); }
+}
+@keyframes xp-read {
+  0% { opacity: .24; }
+  18%,66% { opacity: 1; }
+  100% { opacity: .7; }
+}
+@keyframes xp-u { from { transform: translate(-24px,48px); } to { transform: translate(0); } }
+@keyframes xp-v { from { transform: translate(-48px,24px); } to { transform: translate(0); } }
+@keyframes xp-area { from { opacity: 0; } to { opacity: 1; } }

@@ -1,0 +1,186 @@
+.lin-lab {
+  --lin-math: Cambria, "Times New Roman", Georgia, serif;
+  --lin-rule: color-mix(in srgb, var(--sub) 27%, transparent);
+  --lin-ghost: color-mix(in srgb, var(--blue) 6%, transparent);
+  container: linear / inline-size;
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.lin-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.12fr) minmax(252px,1fr);
+  align-items: center;
+  max-width: 760px;
+  margin-inline: auto;
+  gap: clamp(16px,5cqw,54px);
+}
+
+.lin-disk {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  border-radius: 50%;
+}
+.lin-disk:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.lin-disk:active { cursor: grabbing }
+.lin-plot { width: 100%; height: 100%; display: block; pointer-events: none }
+.lin-axis, .lin-letter, .lin-panel i { font-family: var(--lin-math); font-style: italic }
+.lin-axis, .lin-degrees { fill: var(--sub); text-anchor: middle }
+.lin-axis { font-size: 21px }
+.lin-degrees { font: 440 14px var(--mono); letter-spacing: -.03em }
+.lin-letter, .lin-arrow {
+  paint-order: stroke fill;
+  stroke: var(--paper);
+  stroke-linejoin: round;
+}
+.lin-letter { font-weight: 700; font-size: 23px; stroke-width: 3.5px }
+.lin-arrow { stroke-width: 2.75px }
+
+.lin-panel { min-width: 0; display: grid; gap: 8px }
+.lin-status, .lin-probe, .lin-proof, .lin-output, .lin-probe > div {
+  display: flex;
+  align-items: center;
+}
+.lin-status, .lin-probe, .lin-proof { justify-content: space-between; gap: 8px }
+.lin-status {
+  font-size: .84rem;
+  min-height: 26px;
+  color: var(--sub);
+  padding-inline: 4px;
+}
+.lin-status strong { font-size: .99rem; color: var(--ink); font-weight: 640 }
+.lin-product { font: 490 .88rem/1.55 var(--mono); color: var(--body); letter-spacing: -.025em }
+.lin-product b { font-weight: 560 }
+.lin-constraints { border-top: 1px solid var(--lin-rule); color: var(--body) }
+.lin-row {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 37px;
+  align-items: center;
+  padding-right: 4px;
+  text-align: left;
+  font: 465 .93rem/1.4 var(--mono);
+}
+.lin-index {
+  width: 2.1rem;
+  margin-right: clamp(4px,1cqw,12px);
+  text-align: center;
+  color: var(--sub);
+  flex-shrink: 0;
+  font: 420 .8rem var(--mono);
+}
+.lin-row i { font-weight: 400; font-size: 1.21rem; line-height: 1 }
+.lin-form {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: .5em;
+  white-space: pre;
+}
+.lin-form > span:first-child { min-width: 5.2em }
+.lin-row > b {
+  flex-shrink: 0;
+  width: 3.18em;
+  font-weight: 490;
+  text-align: center;
+}
+.lin-row.lin-head {
+  min-height: 34px;
+  padding-bottom: 1px;
+  color: var(--sub);
+  border-bottom: 1px solid color-mix(in srgb,var(--sub) 14%,transparent);
+}
+.lin-head .lin-form { font: 510 .83rem var(--ui) }
+.lin-head b i + i { font-weight: 700; margin-left: 1px }
+.lin-head .lin-index i { font-size: 1.06rem }
+.lin-current { color: var(--blue); background: var(--lin-ghost) }
+.lin-current::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  inset-block: 4px;
+  width: 2px;
+  background: var(--blue);
+}
+.lin-current .lin-index { color: var(--blue); font-weight: 650 }
+.lin-pending { color: var(--quiet) }
+.lin-row[data-focus] { background: var(--lin-ghost) }
+.lin-row[data-focus] .lin-form, .lin-row[data-focus] .lin-index { color: var(--blue) }
+.lin-row > .lin-failed { color: var(--orange); font-weight: 650 }
+.lin-row b[data-traced] { text-decoration: underline; text-underline-offset: 4px }
+
+.lin-proof {
+  border-block: 1px solid var(--lin-rule);
+  padding: 8px 4px;
+  min-height: 74px;
+  color: var(--sub);
+  font: 475 .925rem/1.62 var(--mono);
+}
+.lin-proof > span { text-align: right; font-size: .86rem; letter-spacing: -.015em }
+.lin-proof > span small { display: block; font-size: .81rem; color: var(--sub) }
+.lin-proof > .lin-caution { color: var(--orange) }
+.lin-output { gap: 10px; color: var(--ink); font-weight: 520 }
+.lin-output i { font-size: 1.24rem; line-height: 1; font-weight: 650 }
+.lin-vectors { display: grid; gap: 2px; white-space: pre }
+.lin-vectors > div { display: flex; align-items: baseline }
+.lin-matrix { position: relative; padding-inline: 7px }
+.lin-matrix::before, .lin-matrix::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  inset-block: -2px;
+  border-block: 1.4px solid var(--body);
+}
+.lin-matrix::before { left: 0; border-left: 1.4px solid var(--body) }
+.lin-matrix::after { right: 0; border-right: 1.4px solid var(--body) }
+.lin-matrix > div { display: grid; grid-template-columns: repeat(2,1.98em); text-align: center }
+.lin-probe { color: var(--sub); min-height: 34px; padding-right: 4px }
+.lin-probe > div { gap: 4px }
+.lin-probe button {
+  font: 530 .875rem/1.4 var(--ui);
+  min-height: 34px;
+  padding: 4px 7px;
+  border-radius: 4px;
+}
+.lin-probe > button { color: var(--blue) }
+.lin-probe button:hover { color: var(--blue); background: var(--lin-ghost) }
+.lin-probe small { font-size: .8rem; color: var(--sub) }
+.fullscreen-player .lin-layout { max-width: 875px }
+.fullscreen-player .lin-row { min-height: 40px; font-size: 1rem }
+.reduced .lin-lab *, .lin-lab[data-reduced=true] * { transition: none !important; animation: none !important }
+
+@container linear (max-width: 664px) {
+  .lin-index { width: 1.6rem; margin-right: 4px }
+  .lin-row > b { width: 2.75em }
+  .lin-form { gap: .32em }
+  .lin-row, .fullscreen-player .lin-row { font-size: .88rem }
+  .lin-form > span:first-child { min-width: 4.92em }
+  .lin-degrees { font-size: 16.5px }
+  .lin-proof { font-size: .88rem }
+  .lin-proof > span { font-size: .82rem }
+  .lin-product { font-size: .81rem }
+}
+@container linear (max-width: 550px) {
+  .lin-layout, .fullscreen-player .lin-layout { max-width: 368px; grid-template-columns: minmax(0,1fr); gap: 8px }
+  .lin-disk { max-width: 272px; justify-self: center }
+  .lin-panel { gap: 6px }
+  .lin-row, .fullscreen-player .lin-row { min-height: 34px }
+  .lin-proof { min-height: 67px; padding-block: 6px }
+}
+@container linear (max-width: 274px) {
+  .lin-index { width: 1.28rem }
+  .lin-row { padding-right: 0 }
+  .lin-proof { padding-inline: 0; gap: 4px }
+  .lin-proof > span small { font-size: .76rem }
+  .lin-product { font-size: .77rem }
+}

@@ -1,0 +1,357 @@
+.rg-stage {
+  container: rg / inline-size;
+  width: min(100%, 936px);
+  min-width: 0;
+  color: var(--ink);
+  font: 480 .875rem/1.5 var(--ui);
+  --rg-color: var(--blue);
+  --rg-page: var(--scene);
+  --rg-rule: color-mix(in srgb, var(--sub) 18%, transparent);
+  --rg-wire: color-mix(in srgb, var(--sub) 41%, transparent);
+  --rg-wash: color-mix(in srgb, var(--blue) 7%, transparent);
+  --rg-quiet: color-mix(in srgb, var(--sub) 6%, transparent);
+}
+.rg-stage code, .rg-stage b, .rg-stage small { font-variant-numeric: tabular-nums }
+.rg-stage code { font-family: var(--mono) }
+.rg-stage button { min-width: 0 }
+.rg-stage button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; z-index: 9 }
+.rg-heading, .rg-foot, .rg-equation, .rg-inspect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 17px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 25px;
+  white-space: pre-wrap;
+}
+.rg-heading {
+  justify-content: space-between;
+  margin: 0 1.5% 13px;
+  color: var(--sub);
+}
+.rg-heading strong { color: var(--ink); font-weight: 580 }
+.rg-heading .rg-source-line { font: 565 .9375rem/1.5 var(--mono) }
+.rg-heading strong:only-child { margin-inline: auto }
+.rg-heading > span, .rg-foot { font-size: .8125rem }
+.rg-foot { color: var(--sub); margin-top: 8px; word-spacing: .065em }
+.rg-equation { color: var(--sub); padding-block: 3px; font-size: .84375rem }
+.rg-equation code { color: var(--ink); font-size: 1rem; font-weight: 590 }
+.rg-comparison, .rg-comparison button, .rg-inspect button, .rg-show-code, .rg-preview-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sub);
+  font-size: .8125rem;
+}
+.rg-comparison { display: flex; justify-content: center; gap: 0 18px; flex-wrap: wrap; margin: 6px 0 }
+.rg-comparison button { padding-block: 4px }
+.rg-comparison button[data-chosen] { color: var(--blue); font-weight: 620 }
+.rg-comparison button:hover, .rg-inspect button:hover, .rg-show-code:hover, .rg-preview-jump:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px }
+.rg-inspect { padding: 6px 0; color: var(--body); border-top: 1px solid var(--rg-rule); gap: 5px; margin-top: 5px }
+.rg-inspect button { min-height: 26px; padding: 0 5px; color: var(--blue) }
+.rg-inspect .rg-go { font-weight: 580; margin-left: 5px }
+.rg-show-code { gap: 9px; min-height: 30px; padding: 1px 3px }
+.rg-show-code code { color: var(--ink); font-size: .875rem; font-weight: 530 }
+.rg-show-code[aria-expanded=true] svg { transform: rotate(180deg) }
+
+/* Source, instruction listing and register file share a baseline grid. */
+.rg-board, .rg-allocation, .rg-tree { isolation: isolate; position: relative; width: 100% }
+.rg-wires { position: absolute; inset: 0; pointer-events: none; overflow: visible }
+.rg-over { z-index: 6 }
+.rg-tray, .rg-disassembly, .rg-cell, .rg-vertex, .rg-color-row, .rg-graph-head,
+.rg-stack-label, .rg-stack, .rg-branch, .rg-field, .rg-tree-formula, .rg-budget { position: absolute }
+.rg-tray-name, .rg-graph-head, .rg-stack-label, .rg-budget-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--body);
+  font: 590 .875rem/1.45 var(--ui);
+}
+.rg-tray-name { height: 30px; border-bottom: 1px solid var(--rg-wire); padding-inline: 5px }
+.rg-tray-name small { color: var(--sub); font-weight: 455; font-size: .75rem }
+.rg-none { position: absolute; top: 50%; width: 100%; text-align: center; color: var(--sub) }
+.rg-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  padding-inline: 8px;
+  font: 555 1rem/1.35 var(--mono);
+  background: transparent;
+  overflow: hidden;
+}
+.rg-cell::after { content: ''; position: absolute; height: 1px; bottom: 0; left: 0; right: 0; background: var(--rg-rule) }
+.rg-cell b { font: 525 .875rem/1.4 var(--mono); color: var(--sub); flex-shrink: 0 }
+.rg-register b { font-weight: 580; color: var(--body) }
+.rg-cell-content { display: grid; grid-template-columns: minmax(0,1fr); flex: 1; min-width: 0; text-align: right }
+.rg-cell-content span { grid-area: 1/1; text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.rg-cell i { color: var(--blue); font: 570 .75rem/1 var(--ui) }
+.rg-immediate b { font: 510 .8125rem/1 var(--ui) }
+.rg-status { margin-left: auto; stroke-width: 1.9; color: var(--sub) }
+.rg-empty { color: var(--sub) }
+.rg-stale b { text-decoration: line-through; text-decoration-color: var(--rg-wire) }
+.rg-stale .rg-status { color: var(--orange) }
+.rg-reading { background: var(--rg-quiet) }
+.rg-writing { color: var(--rg-color); background: color-mix(in srgb,var(--rg-color) 7%,transparent) }
+.rg-writing b, .rg-writing .rg-status { color: var(--rg-color); font-weight: 640 }
+.rg-cell em { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rg-color); transform-origin: left }
+.rg-address em { transform-origin: right }
+.rg-cell.rg-compact { padding-inline: 4px; gap: 3px }
+.rg-compact .rg-status { width: 12px }
+.rg-compact b { font-size: .875rem }
+.rg-cell.rg-squeezed { font-size: .8125rem; padding-inline: 5px; gap: 3px }
+.rg-cell.rg-picked, .rg-cell:hover { background: var(--rg-wash); color: var(--blue) }
+.rg-cell.rg-picked b, .rg-cell:hover b { color: var(--blue); text-decoration: underline; text-underline-offset: 4px }
+
+.rg-line, .rg-line-selection { position: absolute; left: 0; top: 0; right: 0 }
+.rg-line-selection { background: color-mix(in srgb,var(--rg-color) 8%,transparent); border-left: 2px solid var(--rg-color); pointer-events: none }
+.rg-line, .rg-tape button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 8px;
+  width: 100%;
+  color: var(--sub);
+  text-align: left;
+}
+.rg-gutter { color: var(--quiet); min-width: 2ch; text-align: right; font: 480 .75rem/1 var(--mono) }
+.rg-line-current, .rg-tape button { color: var(--ink) }
+.rg-line-current .rg-gutter, .rg-line-current .rg-asm b { color: var(--rg-color); font-weight: 650 }
+.rg-line.rg-source .rg-asm { color: var(--body) }
+.rg-line.rg-source.rg-line-current .rg-asm { color: var(--blue) }
+button.rg-line:hover, .rg-tape button:hover { background: var(--rg-quiet); color: var(--ink) }
+.rg-asm { font: 510 .9rem/1.6 var(--mono); white-space: pre-wrap; letter-spacing: -.022em }
+.rg-line .rg-asm { white-space: pre }
+.rg-asm b { display: inline-block; min-width: 3.35ch; font-weight: 560 }
+.rg-asm > button { display: inline; color: inherit; font: inherit; letter-spacing: inherit }
+.rg-asm .rg-symbol, .rg-asm > button:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px }
+.rg-asm button:focus-visible { outline-offset: 2px }
+
+.rg-tape {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  align-content: start;
+  gap: 0 16px;
+  margin: 5px 0 13px;
+  border-block: 1px solid var(--rg-rule);
+  padding: 5px;
+  max-height: 244px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.rg-tape li { min-width: 0 }
+.rg-tape button { height: 100%; min-height: 32px; font-size: .875rem; border-left: 2px solid transparent }
+.rg-tape button[aria-current] { border-color: var(--blue); background: var(--rg-wash) }
+.rg-tape .rg-asm b { color: var(--rg-color) }
+.rg-program { max-width: 880px; margin-inline: auto }
+.rg-summary { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 8px 1.5%; color: var(--sub); font-size: .8125rem; font-weight: 530 }
+.rg-summary span:nth-child(2) { color: var(--blue) }
+.rg-summary span:nth-child(4) { color: var(--orange) }
+.rg-sequence { display: flex; flex: 1 0 140px; gap: 3px; height: 25px }
+.rg-sequence button { position: relative; flex: 1; transform-origin: center bottom }
+.rg-sequence button::after { content: ''; position: absolute; inset: 9px 0; background: var(--rg-color); opacity: .72 }
+.rg-sequence button:hover::after, .rg-sequence button:focus-visible::after { opacity: 1; inset-block: 6px }
+
+/* Each graph vertex is the same keyed object when it enters the stack. */
+.rg-graph-head, .rg-stack-label { height: 25px; padding-inline: 4px; color: var(--sub) }
+.rg-stack-label strong, .rg-graph-head strong { color: var(--ink); font-weight: 590 }
+.rg-stack-label span, .rg-stack-label code, .rg-graph-head span { display: inline-flex; gap: 6px; align-items: center; font-size: .8125rem; font-weight: 475 }
+.rg-stack {
+  display: flex;
+  align-items: center;
+  padding-inline: 8px;
+  border-block: 1px solid var(--rg-rule);
+}
+.rg-stack > span { position: relative; flex: 1; color: var(--quiet); text-align: center; font: 450 .75rem/1 var(--mono) }
+.rg-stack > span:not(:first-child)::before { content: ''; position: absolute; width: 1px; left: 0; top: -5px; height: 22px; background: var(--rg-rule) }
+.rg-stack > i { position: absolute; top: 6px; bottom: 6px; left: 7px; width: 1.5px; background: var(--blue) }
+.rg-vertex {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: var(--rg-page);
+  border: 1px solid var(--rg-wire);
+  color: var(--ink);
+}
+.rg-vertex b { font: 620 1.15rem/1.08 var(--mono) }
+.rg-vertex small { white-space: nowrap; font: 475 .75rem/1.3 var(--ui); color: var(--sub) }
+.rg-vertex.rg-on-stack { border-color: transparent; border-radius: 0; background: var(--rg-page) }
+.rg-on-stack b { font-size: 1rem }
+.rg-vertex.rg-painted, .rg-vertex.rg-spill, .rg-vertex.rg-candidate {
+  color: var(--rg-color);
+  background: color-mix(in srgb, var(--rg-color) 6%, var(--rg-page));
+  border-color: var(--rg-color);
+}
+.rg-vertex.rg-current, .rg-vertex:hover {
+  color: var(--rg-color);
+  border-color: var(--rg-color);
+  background: color-mix(in srgb, var(--rg-color) 9%, var(--rg-page));
+}
+.rg-vertex.rg-current:not(.rg-on-stack) { border-width: 2px }
+.rg-vertex.rg-on-stack.rg-current { border-color: transparent; border-bottom: 2px solid var(--rg-color) }
+.rg-vertex:is(.rg-painted,.rg-spill,.rg-candidate,.rg-current) small { color: var(--rg-color) }
+.rg-vertex.rg-painted small { font-family: var(--mono); font-weight: 620; font-size: .8125rem }
+.rg-color-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--body);
+  border-top: 1px solid var(--rg-rule);
+  padding-inline: 6px;
+}
+.rg-swatch { height: 9px; width: 9px; border-radius: 50%; background: var(--rg-color) }
+.rg-color-row b { font: 590 .9375rem/1 var(--mono) }
+.rg-members { display: flex; align-items: center; gap: .8em; flex: 1; min-width: 0; color: var(--sub); font-family: var(--mono) }
+.rg-members i { font: 600 1rem/1 var(--mono); color: var(--rg-color) }
+.rg-color-row:hover, .rg-color-row[aria-pressed=true], .rg-color-row.rg-used {
+  background: color-mix(in srgb,var(--rg-color) 6%, transparent);
+  color: var(--rg-color);
+}
+.rg-verdict { font-size: .8125rem; white-space: nowrap }
+.rg-blocked .rg-verdict { color: var(--sub) }
+.rg-blocked .rg-swatch { background: transparent; border: 1.5px solid var(--rg-color) }
+
+/* Expression coverage and the addressing fields refer to the same source nodes. */
+.rg-branch {
+  display: grid;
+  place-items: center;
+  background: var(--rg-page);
+  color: var(--ink);
+}
+.rg-branch.rg-round { border: 1px solid var(--rg-wire); border-radius: 50% }
+.rg-branch b { font: 570 1.05rem/1 var(--mono) }
+.rg-branch.rg-round b { font-size: 1.22rem }
+.rg-branch.rg-noted span { color: var(--rg-color) }
+.rg-branch span {
+  position: absolute;
+  top: calc(100% - 3px);
+  padding: 2px;
+  white-space: nowrap;
+  font: 540 .75rem/1.2 var(--mono);
+  background: var(--rg-page);
+  color: var(--sub);
+}
+.rg-branch:hover, .rg-branch.rg-selected { color: var(--rg-color); border-color: var(--rg-color) }
+.rg-branch.rg-round:hover, .rg-branch.rg-round.rg-selected { background: color-mix(in srgb, var(--rg-color) 6%, var(--rg-page)); border-width: 2px }
+.rg-branch:not(.rg-round):is(:hover,.rg-selected) b { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px }
+.rg-branch.rg-selected b { font-weight: 685 }
+.rg-field {
+  display: grid;
+  grid-template-columns: 3.5em minmax(0,1fr);
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--rg-rule);
+  padding: 0 8px;
+  text-align: left;
+}
+.rg-field span { color: var(--sub); font-size: .84375rem }
+.rg-field b { color: var(--ink); text-align: right; font: 570 .95rem/1.3 var(--mono); text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
+.rg-field.rg-lit, .rg-field:not(:disabled):hover { background: color-mix(in srgb, var(--rg-color) 6%, transparent) }
+.rg-field.rg-lit b, .rg-field:hover:not(:disabled) b { color: var(--rg-color); text-decoration: underline; text-underline-offset: 4px }
+.rg-tree-formula {
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  border-top: 1px solid var(--rg-wire);
+  color: var(--body);
+  font-size: .84375rem;
+  font-weight: 510;
+  padding: 5px 8px 0;
+}
+.rg-tree-formula code { font-size: .9375rem; color: var(--blue) }
+.rg-budget, .rg-candidates {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 9px;
+  padding: 4px 12px 4px 24px;
+  border-left: 1px solid var(--rg-rule);
+}
+.rg-budget-title { flex-wrap: wrap; color: var(--sub); font-weight: 510 }
+.rg-budget-title code { color: var(--ink); font-size: .875rem; font-weight: 580 }
+.rg-ershov { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 15px }
+.rg-ershov code, .rg-candidates strong { color: var(--ink); font: 620 1.43rem/1.2 var(--mono); letter-spacing: -.025em }
+.rg-ershov span { color: var(--sub); font-size: .84375rem }
+.rg-chips { display: flex; gap: 5px }
+.rg-chips span {
+  flex: 1;
+  text-align: center;
+  font: 550 .875rem/1.45 var(--mono);
+  color: var(--sub);
+  border-top: 2px solid var(--rg-rule);
+  padding: 7px 1px;
+}
+.rg-chips .rg-full, .rg-chips .rg-short { color: var(--rg-color); border-color: var(--rg-color) }
+.rg-chips .rg-short { --rg-color: var(--orange); font: 570 .8125rem/1.52 var(--ui) }
+.rg-demand { color: var(--body); font-size: .875rem; line-height: 1.6 }
+.rg-preview { color: var(--blue); font: 620 1.1rem/1.45 var(--mono) }
+.rg-preview-jump { align-self: flex-start; padding: 4px 0; color: var(--blue); font-size: .875rem; font-weight: 540 }
+.rg-dp { display: grid; gap: 24px; grid-template-columns: minmax(0,1.5fr) minmax(244px,1fr); align-items: center }
+.rg-costs { max-height: 268px; overflow: auto; scrollbar-width: thin }
+.rg-costs table { width: 100%; font-size: .875rem; text-align: center; border-spacing: 0; border-collapse: separate }
+.rg-costs thead { background: var(--rg-page); color: var(--sub); position: sticky; top: 0; z-index: 3 }
+.rg-costs th { padding: 6px; white-space: nowrap; font-weight: 560; border-bottom: 1px solid var(--rg-wire) }
+.rg-costs td { padding: 2px 3px; border-bottom: 1px solid var(--rg-rule); white-space: nowrap }
+.rg-costs td:first-child { padding-left: 8px; text-align: left; font-family: var(--mono); white-space: normal; min-width: 75px }
+.rg-costs tr[data-active] { background: var(--rg-wash) }
+.rg-costs button { padding: 3px 6px; border-radius: 3px; min-width: 32px; font: 555 .875rem/1.55 var(--mono) }
+.rg-costs .rg-origin { color: var(--green); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px }
+.rg-costs button[aria-pressed=true] { background: var(--button); color: #fff }
+.rg-costs button:hover { text-decoration: underline; text-underline-offset: 4px }
+.rg-candidates { min-height: 205px; gap: 12px }
+.rg-choice > div { display: flex; gap: 3px 7px; justify-content: space-between; align-items: center; flex-wrap: wrap; font-size: .875rem; color: var(--sub) }
+.rg-choice > div span { display: inline-flex; gap: 3px; align-items: center }
+.rg-choice > span { height: 3px; display: block; margin-top: 6px; background: var(--rg-quiet); overflow: hidden }
+.rg-choice i { display: block; height: 100%; background: var(--rg-wire) }
+.rg-win > div { color: var(--blue); font-weight: 620 }
+.rg-win i { background: var(--blue) }
+.rg-candidates small { font-size: .8125rem; line-height: 1.6; color: var(--sub) }
+
+@container rg (max-width: 740px) {
+  .rg-tray .rg-tray-name small { display: none }
+  .rg-line .rg-asm { font-size: .875rem }
+  .rg-line { gap: 9px; padding-inline: 6px }
+  .rg-dp { gap: 12px; grid-template-columns: minmax(0,1.3fr) minmax(219px,1fr) }
+  .rg-budget, .rg-candidates { padding-inline: 14px 3px }
+  .rg-members { gap: 6px }
+  .rg-color-row { gap: 9px }
+}
+@container rg (max-width: 620px) {
+  .rg-heading { margin-inline: 0 }
+  .rg-dp { grid-template-columns: minmax(0,1fr) }
+  .rg-candidates { min-height: 150px; border-left: 0; padding: 7px 4px }
+  .rg-costs { max-height: 230px }
+  .rg-tape { max-height: 212px }
+  .rg-candidates strong { font-size: 1.125rem }
+}
+@container rg (max-width: 544px) {
+  .rg-budget { border-left: 0; padding-inline: 5px; border-top: 1px solid var(--rg-rule) }
+  .rg-equation { gap: 5px 12px }
+  .rg-heading { gap: 5px 10px; margin-bottom: 9px }
+  .rg-heading .rg-source-line { font-size: .875rem }
+}
+@container rg (max-width: 390px) {
+  .rg-heading { font-size: .8125rem; justify-content: center }
+  .rg-cell { font-size: .875rem; padding-inline: 4px; gap: 4px }
+  .rg-cell b { font-size: .8125rem }
+  .rg-cell.rg-squeezed { font-size: .75rem; padding-inline: 4px; gap: 2px }
+  .rg-members { gap: 5px }
+  .rg-members i { font-size: .875rem }
+  .rg-vertex b, .rg-vertex.rg-painted b { font-size: 1rem }
+  .rg-vertex.rg-candidate b { font-size: .8125rem }
+  .rg-vertex small { font-size: .75rem }
+  .rg-branch span { font-size: .75rem; padding-inline: 2px }
+  .rg-equation code { font-size: .875rem }
+  .rg-show-code { gap: 5px }
+  .rg-comparison { gap: 0 8px }
+  .rg-costs th { padding: 5px 4px }
+  .rg-costs button { min-width: 28px }
+}
+.rg-stage[data-reduced] *, .reduced .rg-stage * { animation: none !important; transition: none !important }
