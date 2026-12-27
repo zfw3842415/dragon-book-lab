@@ -161,7 +161,7 @@
   .wb-buttons{gap:0}
   .wb-buttons .tool.wb-play{margin-inline:0}
   .wb-foot,.wb-inspector [role=tab]{font-size:.72rem}
-  .wb-select.wb-pace .choice{width:53px;padding-right:13px;font-size:.78rem}
-  .wb-select.wb-pace svg{right:1px}
+  .wb-select.wb-pace .choice{width:55px;padding-right:16px;font-size:.78rem}
+  .wb-select.wb-pace svg{right:1px;width:12px}
   .wb-action{padding:9px}
 }

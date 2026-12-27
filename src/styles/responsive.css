@@ -224,7 +224,7 @@
   .step-count{grid-column:1;grid-row:2;align-self:center;margin-left:5px;gap:5px}
   .speed{grid-column:3;grid-row:2;justify-self:end;margin-right:32px}
   .speed::before{display:none}
-  .speed .choice{font-size:.8125rem;padding-left:1px;padding-right:13px;min-width:39px}
+  .speed .choice{font-size:.8125rem;padding-left:1px;padding-right:17px;min-width:39px}
   .speed svg{right:0}
   .player-controls .restart{grid-column:3;grid-row:2;justify-self:end;margin:0 -4px 0 0;width:34px;min-width:34px}
   .player-controls .restart svg{width:16px;height:16px}
