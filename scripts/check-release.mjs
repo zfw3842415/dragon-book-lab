@@ -38,6 +38,8 @@ for(const file of output){
 for(const file of ['index.html','offline.html']){
   const body=readFileSync(resolve(dist,file),'utf8')
   if(!body.includes('https://github.com/zfw3842415/dragon-book-lab'))throw Error('Missing source link')
+  const sections=body.match(/<a href="#\/learn\/[0-9AB]+\.\d+"><span>/g)??[]
+  if(new Set(sections).size!==106||!body.includes('id="fold-metal"')||!body.includes('id="fold-level"'))throw Error('Incomplete frontispiece or table of contents')
   if(file==='offline.html'){
     if(!body.includes('data:application/wasm;base64,AGFzbQE'))throw Error('The offline reader requires the embedded JBIG2 decoder')
     if(/<script type="module"[^>]*\bsrc=/.test(body)||body.includes('<link rel="stylesheet"'))throw Error('Offline HTML still refers to external assets')

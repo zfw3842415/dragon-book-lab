@@ -26,7 +26,7 @@ export function Header({book,toggle,collapsed,search,settings}:{book:Book;toggle
   return <header className={cn('app-header',reading&&'on-page')}>
     <div className="brand-area">
       <Tool label="打开目录" className="mobile-menu" onClick={toggle}><Menu/></Tool>
-      <a href="#/learn/1.1" onClick={e=>{e.preventDefault();go('learn','1.1')}} className="brand" aria-label="编译原理，第一节"><Logo/>编译原理<span>第 2 版</span></a>
+      <a href="#/home" className="brand" aria-label="编译原理，返回首页"><Logo/>编译原理<span>第 2 版</span></a>
       {collapsed&&<Tool label="展开目录" className="show-toc" onClick={toggle}><PanelLeftOpen/></Tool>}
     </div>
     <nav className="nav-tabs" aria-label="主导航">{tabs.map(([id,label,Icon])=><a key={id} href={'#/'+id+(id==='learn'?'/'+book.data.last:'')} aria-current={route.area===id?'page':undefined}>{route.area===id&&<motion.i className="nav-glass" layoutId="main-tab-lens" transition={book.reduced?{duration:0}:{type:'spring',stiffness:410,damping:36,mass:.95}}/>}<Icon size={18}/><span>{label}</span></a>)}</nav>

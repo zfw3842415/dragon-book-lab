@@ -2,7 +2,9 @@
 
 [打开课程](https://zfw3842415.github.io/dragon-book-lab/) · [编译工作台](https://zfw3842415.github.io/dragon-book-lab/#/labs/A.9/workbench) · [离线单页](https://zfw3842415.github.io/dragon-book-lab/offline.html) · [参考与素材](./SOURCES.md)
 
-先改一个数字，看看编译器做了什么。第 1.1 节把 `print(3*n)` 拆成语法树、机器指令和一次执行。把乘数从 3 改到 9，观察指令的最后一个字节。固定乘数再改输入 n，比较目标代码和输出。
+首页是一条可以折叠和旋转的龙曲线。拖动滑杆，从一条线段构造出 1,024 条线段。点击“龙曲线”可查看文法和本轮改写的符号串。页面把这项小实验和完整目录放在首个 HTML 中，打开时无需等候课程脚本。
+
+[第 1.1 节](https://zfw3842415.github.io/dragon-book-lab/#/learn/1.1)把 `print(3*n)` 拆成语法树、机器指令和一次执行。把乘数从 3 改到 9，观察指令的最后一个字节。固定乘数再改输入 n，比较目标代码和输出。
 
 项目作者为 [George（@zfw3842415）](https://github.com/zfw3842415)。这是按《编译原理》第 2 版中文目录组织的独立交互课程。原书作者、译者和素材来源见 [SOURCES.md](./SOURCES.md)。
 
@@ -82,6 +84,7 @@ node scripts/offline.mjs --pdf "/path/to/your-copy.pdf" --out "tmp/offline/perso
 
 | 路径 | 内容 |
 | --- | --- |
+| `src/cover` | 龙曲线、WebGL 三维渲染与离线首屏 |
 | `src/course` | 目录和页码、讲义、练习、预测题 |
 | `src/lab` | 各节算法和分步状态 |
 | `src/visuals` | SVG、Canvas、动画控制与交互图解 |

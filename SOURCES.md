@@ -23,6 +23,9 @@
 | [Bret Victor · Learnable Programming](https://worrydream.com/LearnableProgramming/) | 把程序状态和中间值呈现给学习者 |
 | [Compiler Explorer](https://godbolt.org/) 与 [Python Tutor](https://pythontutor.com/) | 源码与指令的关联、单步观察变量 |
 | [Flipdisc](https://flipdot.io/) | 参考实体翻点屏的动作机制 |
+| [MathWorld · Dragon Curve](https://mathworld.wolfram.com/DragonCurve.html) 与 [Wolfram · Paperfolding Dragon Curve](https://demonstrations.wolfram.com/PaperfoldingDragonCurve) | 封面的递归折叠和转向序列 |
+| [The Coding Train · Dragon Curve](https://thecodingtrain.com/challenges/185-dragon-curve/) 与 [The Nature of Code · Fractals](https://natureofcode.com/fractals/) | 迭代过程的可视化与 L 系统重写 |
+
 
 图解由课程代码按数据绘制。参考网站的图像、视频和前端代码未打入课程包。
 
@@ -31,5 +34,5 @@
 - 第 1.1 节的字符来自 Daniel Hepper 整理的 [font8x8 公共领域字形表](https://github.com/dhepper/font8x8/blob/master/font8x8_basic.h)，提取了 ASCII 32–126。符号和翻转绘制见 `src/assets/vga.ts` 与 `src/visuals/engine/flip.ts`。
 - 拉丁文本及程序代码采用 [Inter](https://github.com/rsms/inter) 和 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)，经 Fontsource 本地打包。中文优先使用系统字体。
 - UI 组件基于 [shadcn/ui](https://ui.shadcn.com/)、Radix 和 [Lucide](https://lucide.dev/)，轮播采用 [Embla Carousel](https://github.com/davidjerleke/embla-carousel)，消息提示采用 [Sonner](https://github.com/emilkowalski/sonner)。
-- 图形动画使用 [Motion](https://motion.dev/)、Canvas 和 SVG。原书对照使用 [PDF.js](https://github.com/mozilla/pdf.js) 与本地 JBIG2 解码模块。
+- 图形动画使用 WebGL 2、[Motion](https://motion.dev/)、Canvas 和 SVG。封面由折线、圆角和带倒角的截面生成三维网格。原书对照使用 [PDF.js](https://github.com/mozilla/pdf.js) 与本地 JBIG2 解码模块。
 - 组件、字体和运行时依赖的许可文本见 [THIRD_PARTY_NOTICES.txt](./THIRD_PARTY_NOTICES.txt)。

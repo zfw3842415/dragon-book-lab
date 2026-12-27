@@ -1,0 +1,74 @@
+<div id="front" hidden>
+  <header class="cover-header">
+    <div class="cover-width">
+      <a class="cover-logo" href="#/home" aria-label="Dragon Book 首页">
+        <svg viewBox="0 0 36 36" width="33" height="33" fill="currentColor" aria-hidden="true">
+          <path d="M1.5 24 18 32.2 34.5 24v4L18 36 1.5 28Z"/><path d="M1.5 17 18 25l16.5-8v4L18 29 1.5 21Z"/>
+          <path d="m1.2 10.8 16-8a1.85 1.85 0 0 1 1.6 0l16 8a1 1 0 0 1 0 1.7l-16 8.2a1.85 1.85 0 0 1-1.6 0l-16-8.2a1 1 0 0 1 0-1.7Z"/>
+          <path d="m14 10-3 1.5 3 1.5m8-3 3 1.5-3 1.5m-2-4-4 5" fill="none" stroke="#fff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>Dragon Book
+      </a>
+      <nav aria-label="课程首页">
+        <button type="button" data-directory>课程目录</button>
+        <a href="#/labs">实验室</a>
+        <a href="#/practice">练习</a>
+        <a href="#/library">我的学习</a>
+        <a href="https://github.com/zfw3842415/dragon-book-lab" aria-label="在 GitHub 查看项目源码" class="cover-repo" target="_blank" rel="noopener noreferrer">GitHub <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+      </nav>
+    </div>
+  </header>
+  <div class="cover-main cover-width">
+    <section class="cover-intro" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        <div class="cover-edition">第 2 版 <span></span> 交互课程</div>
+        <h1 id="cover-title">编译原理</h1>
+        <p>改一行代码，看编译器如何把它变成机器指令。<br>跟着动画逐步推演，再写一段程序验证。</p>
+        <div class="cover-start">
+          <a id="cover-read" href="#/learn/1.1"><span>开始学习</span><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+          <a class="cover-console" href="#/labs/A.9/workbench">编译工作台<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 5 5-5 5"/></svg></a>
+        </div>
+        <div id="cover-last"></div>
+      </div>
+      <div class="cover-figure">
+        <div class="cover-object" id="fold-shape" title="拖动旋转，双击复位" role="img" tabindex="0" aria-label="悬空的蓝色龙曲线。左右拖动或使用方向键旋转，双击复位。">
+          <canvas aria-hidden="true" id="fold-shadow"></canvas><canvas aria-hidden="true" id="fold-metal"></canvas>
+        </div>
+        <div class="cover-deck">
+          <button id="fold-play" type="button" aria-label="播放龙曲线推导">
+            <svg class="symbol-play" viewBox="0 0 24 24" height="18" width="18" fill="currentColor"><path d="M7 4.9A1.65 1.65 0 0 1 9.47 3.5l12 7.1a1.62 1.62 0 0 1 0 2.8l-12 7.1A1.65 1.65 0 0 1 7 19.1Z"/></svg>
+            <svg class="symbol-pause" viewBox="0 0 24 24" height="18" width="18" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.2"/><rect x="14" y="4" width="5" height="16" rx="1.2"/></svg>
+          </button>
+          <div class="cover-slider">
+            <div aria-hidden="true"><div id="fold-progress"></div></div>
+            <input type="range" id="fold-level" min="0" max="10" value="7" step="0.01" aria-label="龙曲线推导阶数">
+          </div>
+          <button id="fold-explain" type="button" title="查看生成规则" aria-haspopup="dialog">
+            <span>龙曲线<span> · </span><span id="fold-label">7 阶</span></span>
+            <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9.2v5m0-8.6V6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+    <section id="cover-directory" aria-labelledby="cover-course">
+      <div class="cover-directory-head">
+        <h2 id="cover-course" tabindex="-1">课程目录</h2>
+        <span>12 章 · 2 篇附录 · 106 节</span>
+      </div>
+      <div class="cover-chapters"><!--CHAPTERS--></div>
+    </section>
+  </div>
+  <footer class="cover-credits cover-width">
+    <div><span>项目作者　<a href="https://github.com/zfw3842415" target="_blank" rel="noopener noreferrer">George · @zfw3842415</a></span><a href="https://github.com/zfw3842415/dragon-book-lab" target="_blank" rel="noopener noreferrer">项目源码 ↗</a><a id="cover-download" href="./offline.html" download="编译原理-交互课程.html">下载离线版 ↓</a></div>
+    <p>《编译原理》第 2 版　Alfred V. Aho、Monica S. Lam、Ravi Sethi、Jeffrey D. Ullman 著　赵建华、郑滔、戴新宇 译</p>
+  </footer>
+  <dialog id="fold-info" aria-labelledby="fold-info-title">
+    <div><h2 id="fold-info-title">用两条规则画一条龙</h2><form method="dialog"><button aria-label="关闭规则" autofocus>×</button></form></div>
+    <p>从 FX 开始，每一轮同时替换所有 X 和 Y，其余符号原样保留。拖动封面下方的滑杆，就能看见每一轮的变化。</p>
+    <div class="fold-laws"><code>X → X+YF+</code><code>Y → −FX−Y</code></div>
+    <p>读到 F 就向前画一段。+ 表示向左转 90°，− 表示向右转 90°。绘图时跳过 X 和 Y。</p>
+    <div class="fold-sample"><span id="fold-count"></span><code id="fold-symbols"></code></div>
+    <p>相邻两阶之间，动画把每条线段从中间折弯。图形做了整体旋转和缩放，转角加了圆角，便于看清走向。</p>
+    <a href="#/learn/2.2" id="fold-learn">学习 2.2　语法定义 →</a>
+  </dialog>
+  <div id="cover-wait" hidden><span role="status">正在打开课程…</span><button type="button">留在首页</button><button type="button" id="cover-retry" hidden>重试</button></div>
+</div>
