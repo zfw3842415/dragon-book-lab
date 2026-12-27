@@ -7,7 +7,7 @@
 .pane [data-slot=dialog-close]{display:grid;place-items:center;background:var(--fog);opacity:1;color:var(--sub);border-radius:50%;width:31px;height:31px;right:16px;top:16px}
 .pane [data-slot=dialog-close]:hover{background:var(--hover);color:var(--ink)}
 .pane [data-slot=dialog-close] svg{width:17px;height:17px}
-.pane input:not([type=file]),.pane textarea,.pane select,.select-wrap select,.field-icon input,.source-text{display:block;width:100%;min-height:44px;max-width:100%;background:var(--aside);border:1px solid var(--strong-line);font-size:1rem;border-radius:10px;padding:9px 12px;color:var(--ink);font-family:var(--mono);outline-width:2px}
+.pane input:not([type=file]),.pane textarea,.pane .choice,.select-wrap .choice,.field-icon input,.source-text{display:block;width:100%;min-height:44px;max-width:100%;background:var(--aside);border:1px solid var(--strong-line);font-size:1rem;border-radius:10px;padding:9px 12px;color:var(--ink);font-family:var(--mono);outline-width:2px}
 .pane textarea,.source-text{resize:vertical;line-height:1.7;white-space:pre-wrap;tab-size:2;min-height:112px}
 .pane .note-text{height:220px;min-height:130px;max-height:51svh;font-family:var(--ui);line-height:1.85;padding:13px 16px}
 .form-actions,.setting-row,.keyboard-help>div,.section-line,.study-link,.study-item,.practice-filters,.practice-controls,.practice-info,.lab-select,.reader-head,.reader-head>div,.reader-foot,.reader-foot>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -18,9 +18,9 @@
 .control-field label,.setting-row>span,.keyboard-help h3,.search-start h3{font-size:.9375rem;font-weight:610;color:var(--body)}
 .control-field small{white-space:pre-wrap}
 .select-wrap{display:inline-flex;position:relative;min-width:0}
-.select-wrap svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--sub)}
-.select-wrap select,.pane .select-wrap select{cursor:pointer;appearance:none;padding-right:36px;font-family:var(--ui);font-size:.90625rem;max-width:min(100%,235px);text-overflow:ellipsis}
-.pane .select-wrap select{max-width:100%}
+.select-wrap svg{position:absolute;right:12px;pointer-events:none;color:var(--sub)}
+.select-wrap .choice,.pane .select-wrap .choice{display:inline-flex;cursor:pointer;appearance:none;padding-right:36px;font-family:var(--ui);font-size:.90625rem;max-width:min(100%,235px);text-overflow:ellipsis}
+.pane .select-wrap .choice{max-width:100%}
 .params-dialog[data-slot=dialog-content]{max-width:min(560px,calc(100% - 28px))}
 .preset-row,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .preset-row button[data-slot=button][data-variant=secondary],.chips button{display:inline-flex;justify-content:center;align-items:center;padding:7px 12px;min-height:35px;height:auto;font-size:.875rem;line-height:1.52;color:var(--blue);background:var(--blue-pale);white-space:normal;border-radius:9px}
@@ -76,7 +76,7 @@
 .reader-issue button{flex:none;color:var(--body)}
 .reader-foot{padding:10px 16px;border-top:1px solid var(--line)}
 .reader-foot>div{gap:5px}
-.pane .reader-foot select{max-width:210px}
+.pane .reader-foot .choice{max-width:210px}
 .pane .reader-foot input[type=number]{font-family:var(--ui);width:60px;text-align:center;padding:0 4px;min-height:38px;appearance:textfield}
 .reader-foot input::-webkit-inner-spin-button{appearance:none}
 .reader-zoom{font-size:.875rem}

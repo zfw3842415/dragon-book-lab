@@ -1,3 +1,4 @@
+import { Choice } from '@/components/Choice'
 import {Sources} from './Credits'
 import { useEffect,useRef,useState, useMemo } from 'react'
 import { BookOpen, BookMarked, Bookmark, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleDashed, Code2, Download, FlaskConical, NotebookPen, Search, Shuffle, Upload } from 'lucide-react'
@@ -28,9 +29,13 @@ export function Settings({book,close,open}:{book:Book;close:()=>void;open:OpenPa
   </Pane>
 }
 function FilterChapters({value,change}:{value:string;change:(x:string)=>void}){
-  return <div className="select-wrap"><select aria-label="按章筛选" value={value} onChange={e=>change(e.target.value)}>
-    <option value="all">全部章节</option>{chapters.map(c=><option key={c.id} value={c.id}>{chapterNumber(c.id)}　{c.title}</option>)}
-  </select><ChevronDown size={17}/></div>
+  return <div className="select-wrap">
+    <Choice label="按章筛选" value={value} onChange={change}
+      options={[
+        { value: 'all', label: '全部章节' },
+        ...chapters.map(c => ({ value: c.id, label: chapterNumber(c.id)+'　'+c.title })),
+      ]}/>
+  </div>
 }
 function Band({title,lead}:{title:string;lead:string}){
   return <div className="page-band"><h1>{title}</h1><p>{lead}</p></div>

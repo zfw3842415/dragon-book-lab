@@ -1,14 +1,18 @@
 import {useRef,useState,type CSSProperties,type PointerEvent} from 'react'
-import {Check,ChevronDown} from 'lucide-react'
+import {ChevronDown} from 'lucide-react'
 import {motion,AnimatePresence} from 'motion/react'
-import {Pane} from './Common'
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuLabel,
+  DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+} from './ui/dropdown-menu'
 import {cn} from '@/lib/utils'
 import type {Frame} from '@/lab/model'
 type TimelineProps={frames:Frame[];index:number;move:(next:number)=>void;stop:()=>void;reduced:boolean}
 
 export function Timeline({frames,index,move,stop,reduced}:TimelineProps){
   const [peek,preview]=useState<number|null>(null)
-  const [list,show]=useState(false)
+  const currentStep = useRef<HTMLDivElement>(null)
+  const entering = useRef(false)
   const [dragging,drag]=useState(false)
   const ref=useRef<HTMLDivElement>(null)
   const count=frames.length
@@ -28,15 +32,41 @@ export function Timeline({frames,index,move,stop,reduced}:TimelineProps){
         <b>{peek+1}</b><span>{frames[peek].title}</span>
       </motion.div>}</AnimatePresence>
     </div>
-    <button type="button" className="step-count" aria-label={'查看全部步骤，当前第 '+(index+1)+' 步，共 '+count+' 步'} title="查看全部步骤" onClick={()=>{stop();show(true)}}>
-      <b>{index+1}</b><span>/</span>{count}<ChevronDown size={13}/>
-    </button>
-    {list&&<Pane open title="演示步骤" description={'共 '+count+' 步，选择一步查看当时的状态。'} close={()=>show(false)} className="step-picker">
-      <div className="step-links">{frames.map((f,j)=><button type="button" aria-current={index===j?'step':undefined} key={j}
-        ref={el=>{if(el&&j===index)el.parentElement!.scrollTop=el.offsetTop-110}}
-        onClick={()=>{move(j);show(false)}}>
-        <span>{String(j+1).padStart(2,'0')}</span><div><b>{f.title}</b><p>{f.text}</p></div>{index===j&&<Check size={17}/>}
-      </button>)}</div>
-    </Pane>}
+    <DropdownMenu onOpenChange={open => {
+      entering.current = open
+      if (open) stop()
+    }}>
+      <DropdownMenuTrigger className="step-count" title="查看全部步骤"
+        aria-label={'查看全部步骤，当前第 '+(index+1)+' 步，共 '+count+' 步'}>
+        <b>{index+1}</b><span>/</span>{count}<ChevronDown size={13}/>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent aria-labelledby={undefined} className="step-menu" aria-label="演示步骤" align="end"
+        onFocus={event => {
+          if (!entering.current || event.target !== event.currentTarget) return
+          entering.current = false
+          const item = currentStep.current
+          if (!item) return
+          event.preventDefault()
+          item.focus({preventScroll: true})
+          const menu = event.currentTarget
+          // Radix sets the available height after measuring the trigger.
+          requestAnimationFrame(() => {
+            if (item.isConnected && document.activeElement === item) {
+              menu.scrollTop = item.offsetTop - (menu.clientHeight - item.offsetHeight) / 2
+            }
+          })
+        }}>
+        <DropdownMenuLabel>演示步骤 · 共 {count} 步</DropdownMenuLabel>
+        <DropdownMenuRadioGroup value={String(index)} onValueChange={value => move(Number(value))}>
+          {frames.map((frame, i) => (
+            <DropdownMenuRadioItem key={i} value={String(i)} textValue={(i+1)+' '+frame.title}
+              ref={i === index ? currentStep : undefined}>
+              <span className="step-number">{String(i+1).padStart(2,'0')}</span>
+              <div><b>{frame.title}</b><p>{frame.text}</p></div>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   </>
 }

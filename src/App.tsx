@@ -34,7 +34,8 @@ export default function App(){
   }
   useEffect(()=>{
     const listen=(e:KeyboardEvent)=>{
-      if(e.isComposing)return
+      if(e.isComposing || e.defaultPrevented)return
+      if(document.querySelector('[data-slot="select-content"], [data-slot="dropdown-menu-content"]'))return
       if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
         e.preventDefault()
         if(overlay==='search'||!document.querySelector('[role="dialog"]'))setOverlay(overlay==='search'?null:'search')

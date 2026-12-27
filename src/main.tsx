@@ -1,5 +1,6 @@
 import {createRoot} from 'react-dom/client'
 import './index.css'
+import './styles/choices.css'
 import './styles/diagrams.css'
 import './styles/reader.css'
 import './styles/responsive.css'

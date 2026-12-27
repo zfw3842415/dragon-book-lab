@@ -1,5 +1,6 @@
+import { Choice, SpeedChoice } from '@/components/Choice'
 import { useCallback,useEffect,useId,useMemo,useRef,useState,type FormEvent,type TouchEvent } from 'react'
-import { ChevronLeft,ChevronRight,Maximize,Minimize,Pause,Play,RotateCcw,SlidersHorizontal,ChevronDown,TriangleAlert, Sun, Moon, Lightbulb } from 'lucide-react'
+import { ChevronLeft,ChevronRight,Maximize,Minimize,Pause,Play,RotateCcw,SlidersHorizontal,TriangleAlert, Sun, Moon, Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel'
 import { Dialog,DialogContent,DialogDescription,DialogTitle } from '@/components/ui/dialog'
@@ -50,7 +51,7 @@ function Params({demo,values,close,submit,notice}:{demo:Demo;values:Values;close
           const onChange=(v:string)=>{setDraft({...draft,[c.key]:v});setError('')}
           const value=draft[c.key]??''
           return <div key={c.key} className="control-field"><label htmlFor={id}>{c.label}</label>
-            {c.values?<div className="select-wrap"><select id={id} value={value} onChange={e=>onChange(e.target.value)}>{c.values.map(v=><option key={v} value={v}>{v}</option>)}</select><ChevronDown size={16}/></div>:
+            {c.values?<div className="select-wrap"><Choice id={id} label={c.label} value={value} options={c.values} onChange={onChange}/></div>:
               c.kind==='code'?<textarea id={id} spellCheck={false} rows={Math.min(10,Math.max(5,value.split('\n').length+1))} maxLength={c.maxLength??4500} value={value} onChange={e=>onChange(e.target.value)}/>:
               <input id={id} spellCheck={false} type={c.kind==='number'?'number':'text'} min={c.min} max={c.max} maxLength={c.maxLength??180} value={value} onChange={e=>onChange(e.target.value)} />}
             {c.hint?<small>{c.hint}</small>:c.kind==='number'&&<small>可输入 {c.min} 至 {c.max} 之间的整数</small>}
@@ -162,7 +163,7 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
   useEffect(()=>{
     const handle=(e:KeyboardEvent)=>{
       if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.isComposing||editing)return
-      if((e.target as Element)?.closest('input,textarea,select,[contenteditable="true"],[role="tab"],[role="combobox"]'))return
+      if((e.target as Element)?.closest('input,textarea,select,[contenteditable="true"],[role="tab"],[role="combobox"],[role="menu"],[role="listbox"]'))return
       if(document.querySelector('[role="dialog"]:not(.full-dialog)'))return
       if(e.code==='Space'&&(e.target as Element)?.closest('button,a'))return
       const r=sight.current?.getBoundingClientRect()
@@ -182,7 +183,7 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
   const beginSwipe=(e:TouchEvent<HTMLDivElement>)=>{
     setSwipe(null)
     if(e.defaultPrevented||e.touches.length!==1||!(e.target instanceof Element))return
-    if(e.target.closest('[data-pan],button,input,select,textarea,a,[contenteditable="true"],[role="button"],[role="slider"]'))return
+    if(e.target.closest('[data-pan],[role="listbox"],[role="menu"],button,input,select,textarea,a,[contenteditable="true"],[role="button"],[role="slider"]'))return
     const pan=e.target.closest('.graph-scroll,.scene-table,.matrix-layout,.flow-items')
     if(pan&&pan.scrollWidth>pan.clientWidth+5)return
     const t=e.touches[0]
@@ -228,8 +229,8 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
         </div>
         <Timeline frames={frames} index={i} move={move} stop={stop} reduced={book.reduced}/>
         <div className="speed">
-          <select aria-label="播放速度" value={speed} onChange={e=>book.update({speed:Number(e.target.value)})}>{[.5,1,1.5,2,3].map(s=><option key={s} value={s}>{s}×</option>)}</select>
-          <ChevronDown size={14} />
+          <SpeedChoice label="播放速度" speed={speed} speeds={[0.5, 1, 1.5, 2, 3]}
+            change={value => book.update({speed: value})}/>
         </div>
         <Tool label="从头开始" tip="从头开始  R" className="restart" onClick={restart}><RotateCcw/></Tool>
       </div>

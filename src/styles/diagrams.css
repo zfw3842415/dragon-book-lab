@@ -72,8 +72,8 @@
 .step-count>span{opacity:.82}
 .speed{margin-left:1px;position:relative}
 .speed::before{content:"";height:17px;width:1px;background:var(--strong-line);margin-right:13px}
-.speed select{position:relative;z-index:1;appearance:none;font-size:.875rem;font-weight:580;padding:7px 20px 7px 8px;line-height:1.45;border-radius:8px;min-width:49px;text-align:center;cursor:pointer;color:var(--body)}
-.speed select:hover{background:color-mix(in srgb,var(--hover) 66%,transparent)}
+.speed .choice{position:relative;z-index:1;appearance:none;font-size:.875rem;font-weight:580;padding:7px 20px 7px 8px;line-height:1.45;border-radius:8px;min-width:49px;text-align:center;cursor:pointer;color:var(--body)}
+.speed .choice:hover{background:color-mix(in srgb,var(--hover) 66%,transparent)}
 .speed svg{position:absolute;right:5px;color:var(--quiet);pointer-events:none;z-index:2}
 .player-controls .restart{margin-left:-10px}
 .player-controls .restart svg{width:17px;height:17px}

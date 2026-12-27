@@ -1,6 +1,7 @@
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from './ui/select'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, FileText, LoaderCircle, Minus, Plus, Upload } from 'lucide-react'
-import {pdfPage, sections} from '@/course'
+import { BookOpen, ChevronLeft, ChevronRight, FileText, LoaderCircle, Minus, Plus, Upload } from 'lucide-react'
+import {chapterNumber, chapters, pdfPage, sections} from '@/course'
 import {Button} from './ui/button'
 import {Pane,Tool} from './Common'
 import {getDocument, PDFWorker, type PDFDocumentProxy, type RenderTask} from 'pdfjs-dist'
@@ -186,11 +187,29 @@ export default function Reader({initial,close}:{initial:number;close:()=>void}){
     </div>}
     {pdf&&<div className="reader-foot">
       <div className="select-wrap">
-        <select aria-label="跳转到小节" value={body?section?.id??'':p===totalPages?'end':'front'} onChange={e=>{const v=e.target.value;goto(v==='front'?1:v==='end'?totalPages:pdfPage(sections.find(s=>s.id===v)!.page),v)}}>
-          <option value="front">封面与目录</option>
-          {sections.map(s=><option value={s.id} key={s.id}>{s.id}　{s.title}</option>)}
-          <option value="end">书末</option>
-        </select><ChevronDown size={15}/>
+        <Select value={body ? section?.id ?? '' : p === totalPages ? 'end' : 'front'}
+          onValueChange={id => {
+            if (id === 'front') return goto(1, id)
+            if (id === 'end') return goto(totalPages, id)
+            const next = sections.find(item => item.id === id)
+            if (next) goto(pdfPage(next.page), id)
+          }}>
+          <SelectTrigger className="choice" aria-label="跳转到小节">
+            <SelectValue placeholder="跳转到小节"/>
+          </SelectTrigger>
+          <SelectContent className="section-options" aria-label="跳转到小节">
+            <SelectItem value="front">封面与目录</SelectItem>
+            {chapters.map(chapter => (
+              <SelectGroup key={chapter.id}>
+                <SelectLabel>{chapterNumber(chapter.id)}　{chapter.title}</SelectLabel>
+                {chapter.sections.map(item => (
+                  <SelectItem key={item.id} value={item.id}>{item.id}　{item.title}</SelectItem>
+                ))}
+              </SelectGroup>
+            ))}
+            <SelectItem value="end">书末</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <div><Tool label="上一页" onClick={()=>goto(p-1)} disabled={p===1}><ChevronLeft/></Tool>
         <form onSubmit={e=>{e.preventDefault();if(Number.isInteger(+field)&&+field>0&&+field<=lastPrinted)goto(pdfPage(+field));else setField(body?String(location):'')}}>

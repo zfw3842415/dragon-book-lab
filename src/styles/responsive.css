@@ -123,7 +123,7 @@
   .player-controls .restart{margin-left:-6px}
   .step-count{gap:4px;font-size:.84rem}
   .speed::before{margin-right:6px}
-  .speed select{padding-left:4px}
+  .speed .choice{padding-left:4px}
   .step-guide .guide-content{gap:11px;padding:18px 15px 19px}
   .guide-content h2{font-size:calc(1.0625rem * var(--reading-scale));margin:2px 0 5px}
   .guide-content p{font-size:calc(.97rem * var(--reading-scale));line-height:1.78}
@@ -187,7 +187,7 @@
   .group-bar{display:none}
   .reader-foot{flex-wrap:wrap;justify-content:center;gap:6px}
   .reader-foot .select-wrap{width:100%}
-  .pane .reader-foot select{max-width:none}
+  .pane .reader-foot .choice{max-width:none}
   .reader-body{padding:6px}
   .reader-head{padding:13px 52px 13px 14px;gap:7px}
   .reader-head>div{flex-wrap:wrap;gap:4px 8px}
@@ -224,11 +224,11 @@
   .step-count{grid-column:1;grid-row:2;align-self:center;margin-left:5px;gap:5px}
   .speed{grid-column:3;grid-row:2;justify-self:end;margin-right:32px}
   .speed::before{display:none}
-  .speed select{font-size:.8125rem;padding-left:1px;padding-right:13px;min-width:39px}
+  .speed .choice{font-size:.8125rem;padding-left:1px;padding-right:13px;min-width:39px}
   .speed svg{right:0}
   .player-controls .restart{grid-column:3;grid-row:2;justify-self:end;margin:0 -4px 0 0;width:34px;min-width:34px}
   .player-controls .restart svg{width:16px;height:16px}
-  .practice-filters>.segment,.practice-filters>.select-wrap,.practice-filters>.select-wrap select{width:100%;max-width:none}
+  .practice-filters>.segment,.practice-filters>.select-wrap,.practice-filters>.select-wrap .choice{width:100%;max-width:none}
   .practice-controls [data-slot=button]{padding-inline:7px}
   .library-tools .segment{width:100%}
   .library-tools .segment button{font-size:.84375rem;padding-inline:5px}

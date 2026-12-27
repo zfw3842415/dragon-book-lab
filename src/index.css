@@ -21,7 +21,8 @@
   --color-destructive:var(--red);
   --color-ring:var(--blue);
 }
-:root,.stage.studio-day{
+:root,.stage.studio-day,
+:root:has(.studio-day .choice[data-state=open]) [data-slot=select-content]{
   --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Variable","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   --mono:"JetBrains Mono Variable","SFMono-Regular",Consolas,"PingFang SC","Microsoft YaHei",monospace;
   --paper:#fff;--aside:#f8f9fb;--ink:#18191c;--body:#32353b;--sub:#5b6371;--quiet:#697488;
@@ -37,7 +38,8 @@
   font-family:var(--ui);color:var(--ink);background:var(--paper);font-synthesis:weight;
   font-optical-sizing:auto;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
 }
-:root.dark,.stage.studio-stage{
+:root.dark,.stage.studio-stage,
+:root:has(.studio-stage .choice[data-state=open]) [data-slot=select-content]{
   color-scheme:dark;
   --paper:#12151b;--aside:#151922;--ink:#f2f6ff;--body:#d8dfed;--sub:#a8b2c6;--quiet:#9daabd;
   --blue:#7eb5ff;--button:#1764da;--bright:#5099ff;--blue-pale:#1c345a;--pale:#17263f;

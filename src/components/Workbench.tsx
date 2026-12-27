@@ -1,3 +1,4 @@
+import { Choice, SpeedChoice } from '@/components/Choice'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {AnimatePresence,motion} from 'motion/react'
 import {ArrowRight,Check,ChevronDown,ChevronLeft,ChevronRight,CircleHelp,CornerDownLeft,FastForward,Pause,Play,RotateCcw,TriangleAlert,Undo2} from 'lucide-react'
@@ -134,11 +135,16 @@ export default function Workbench({book}:{book:Book}){
     <div className="wb-window">
       <div className="wb-tools">
         <label className="wb-select">
-          <select aria-label="切换源程序示例" value={sample.id} onChange={e=>{
-            const next=sampleOf(e.target.value)
-            choose(next);compile(cache.get(next.id)??next.code,true)
-          }}>{samples.map(s=><option key={s.id} value={s.id}>{s.id.startsWith('A.')?s.id+'　':''}{s.label}</option>)}</select>
-          <ChevronDown size={15}/>
+          <Choice label="切换源程序示例" value={sample.id}
+            options={samples.map(s => ({
+              value: s.id,
+              label: s.id.startsWith('A.') ? s.id+'　'+s.label : s.label,
+            }))}
+            onChange={id => {
+              const next = sampleOf(id)
+              choose(next)
+              compile(cache.get(next.id) ?? next.code, true)
+            }}/>
         </label>
         <Tool label="还原示例源码" disabled={source===sample.code} onClick={()=>{
           const prev=source
@@ -176,8 +182,7 @@ export default function Workbench({book}:{book:Book}){
             <span>{index} / {count}</span>
           </div>
           <label className="wb-select wb-pace">
-            <select aria-label="执行速度" value={speed} onChange={e=>pace(+e.target.value)}>{[.5,1,2,4,8].map(n=><option key={n} value={n}>{n}×</option>)}</select>
-            <ChevronDown size={14}/>
+            <SpeedChoice label="执行速度" speed={speed} speeds={[0.5, 1, 2, 4, 8]} change={pace}/>
           </label>
         </div>
         <div className="wb-status" role="status" aria-live={playing?'off':'polite'}>
