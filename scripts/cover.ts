@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {buildSync,transformSync} from 'esbuild'
 import type {Plugin} from 'vite'
-import {chapters} from '../src/course/index'
+import {chapters,sections,summaries} from '../src/course/index'
 
 const file=(name:string)=>fileURLToPath(new URL('../src/cover/'+name,import.meta.url))
 function preface(){
@@ -12,9 +12,11 @@ function preface(){
   const toc=chapters.map(ch=>{
     const id=Number.isNaN(+ch.id)?'附录 '+ch.id:ch.id.padStart(2,'0')
     const items=ch.sections.map(s=>'<a href="#/learn/'+s.id+'"><span>'+s.id+'</span> '+s.title+'</a>').join('')
-    return '<details><summary><span>'+id+'</span>'+ch.title+'<small>'+ch.sections.length+' 节</small><i></i></summary><div>'+items+'</div></details>'
+    const review=summaries[ch.id]?.summary
+    const back=review?'<a class="cover-review" href="#/learn/'+ch.sections.at(-1)!.id+'/review"><span>'+review[0]+'</span> 本章回顾 ↗</a>':''
+    return '<details><summary><span>'+id+'</span>'+ch.title+'<small>'+ch.sections.length+' 节</small><i></i></summary><div>'+items+back+'</div></details>'
   }).join('\n')
-  return {css,body:template.replace('<!--CHAPTERS-->',()=>toc)+'\n<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>'}
+  return {css,body:template.replace('SECTION_COUNT',String(sections.length)).replace('<!--CHAPTERS-->',()=>toc)+'\n<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>'}
 }
 // Deliver the interactive frontispiece and the complete chapter directory in
 // the initial HTML. The course module can load while the reader explores it.

@@ -2,6 +2,8 @@
 
 [打开课程](https://zfw3842415.github.io/dragon-book-lab/) · [编译工作台](https://zfw3842415.github.io/dragon-book-lab/#/labs/A.9/workbench) · [离线单页](https://zfw3842415.github.io/dragon-book-lab/offline.html) · [参考与素材](./SOURCES.md)
 
+在页头点击九点图标可切换课程，或回到 [CS Labs 课程书架](https://zfw3842415.github.io/cs-labs/) 搜索四门课程的小节与实验。
+
 首页是一条可以折叠和旋转的龙曲线。拖动滑杆，从一条线段构造出 1,024 条线段。点击“龙曲线”可查看文法和本轮改写的符号串。页面把这项小实验和完整目录放在首个 HTML 中，打开时无需等候课程脚本。
 
 [第 1.1 节](https://zfw3842415.github.io/dragon-book-lab/#/learn/1.1)把 `print(3*n)` 拆成语法树、机器指令和一次执行。把乘数从 3 改到 9，观察指令的最后一个字节。固定乘数再改输入 n，比较目标代码和输出。

@@ -64,15 +64,16 @@
 .app-header{border-color:color-mix(in srgb,var(--sub) 13%,transparent)}
 .brand{letter-spacing:-.027em}
 .brand span{border:none;background:var(--fog);font-size:.76rem;color:var(--sub);padding:3px 7px;border-radius:7px}
-.app-header .tool,.search-launch{border-radius:100px}
+.app-header .tool,.search-launch{border-radius:12px}
 .nav-tabs a[aria-current]::after{content:none}
 .nav-tabs a{isolation:isolate}
 .nav-tabs .nav-glass{
-  position:absolute;inset:0;z-index:-1;border-radius:999px;background:var(--paper);
+  position:absolute;inset:0;z-index:-1;border-radius:11px;background:var(--paper);
   box-shadow:0 1px 3px #0e192413,0 1px 8px #12346008,inset 0 0 0 .5px #2840640e;
 }
 .contents-wrap{overflow:hidden}
 .chapter-title,.chapter-contents a>span:last-child{text-wrap:balance}
+.lesson h1,.page-band h1{text-wrap:balance}
 .chapter-contents a{align-items:baseline}
 .toc-indicator{top:calc(50% - 3.5px)}
 .chapter-contents a.studied .toc-indicator{top:calc(50% - 7.5px)}
@@ -120,14 +121,14 @@
 }
 @media(max-width:710px){
   .nav-tabs{
-    top:calc(100dvh - 72px - env(safe-area-inset-bottom));left:13px;right:13px;border-radius:36px;
+    top:calc(100dvh - 72px - env(safe-area-inset-bottom));left:12px;right:12px;border-radius:20px;
     max-width:465px;margin-inline:auto;margin-top:0;height:62px;padding:4px;
     border:1px solid color-mix(in srgb,var(--paper) 80%,var(--edge) 20%);
     box-shadow:0 4px 25px -4px #3141592c,0 1px 5px #3141590b,inset 0 0 0 1px #ffffff20;
     background:color-mix(in srgb,var(--paper) 79%,transparent);
     backdrop-filter:blur(25px) saturate(175%);-webkit-backdrop-filter:blur(25px) saturate(175%);
   }
-  .nav-tabs a{border-radius:32px}
+  .nav-tabs a{border-radius:16px}
   .nav-tabs .nav-glass{background:color-mix(in srgb,var(--blue) 10%,var(--paper));box-shadow:inset 0 1px 3px #5887d414}
   .nav-tabs a svg{stroke-width:1.8}
   .nav-tabs a[aria-current] svg{stroke-width:2.2}
@@ -168,7 +169,7 @@
 .stage-toolbar{position:relative;z-index:3}
 .stage .segment,.stage .stage-tools .tool,.stage .stage-tools .tweak{
   background:color-mix(in srgb,var(--paper) 76%,transparent);
-  border-radius:100px;border:1px solid color-mix(in srgb,var(--edge) 25%,transparent);
+  border-radius:12px;border:1px solid color-mix(in srgb,var(--edge) 25%,transparent);
   backdrop-filter:saturate(150%) blur(18px);-webkit-backdrop-filter:saturate(150%) blur(18px);
   box-shadow:0 2px 5px #1f457109,inset 0 1px 1px #ffffff29;
 }
@@ -176,9 +177,9 @@
 .stage .stage-tools .tool{width:37px;min-width:37px}
 .stage .stage-tools button:hover{background:var(--paper);color:var(--blue)}
 .stage .segment{background:color-mix(in srgb,var(--edge) 14%,transparent);border:1px solid color-mix(in srgb,var(--edge) 12%,transparent);box-shadow:inset 0 1px 3px #091d3a07}
-.stage .segment button{position:relative;border-radius:99px;isolation:isolate;padding:6px 16px;background:none;box-shadow:none}
+.stage .segment button{position:relative;border-radius:9px;isolation:isolate;padding:6px 16px;background:none;box-shadow:none}
 .stage .segment button span{position:relative}
-.switch-lens{position:absolute;inset:0;border-radius:99px;background:var(--paper);box-shadow:0 1px 3px #091d3a19,0 0 0 .5px #091d3a09}
+.switch-lens{position:absolute;inset:0;border-radius:9px;background:var(--paper);box-shadow:0 1px 3px #091d3a19,0 0 0 .5px #091d3a09}
 .studio-stage .stage-tools .tool,.studio-stage .stage-tools .tweak,.studio-stage .segment{
   background:#91b9fc0f;border:1px solid #c9dfff24;box-shadow:inset 0 1px 1px #fff1,0 2px 6px #01061425;
 }
@@ -260,4 +261,18 @@
   .player-hero .stage .segment button{padding-inline:5px;font-size:.79rem}
   .player-hero .stage .stage-tools .tool,.player-hero .stage .stage-tools .tweak{width:32px;min-width:32px}
   .player-hero .stage .segment{padding-inline:2px}
+}
+
+/* Give lesson navigation, grouped controls and the larger player distinct shapes. */
+.app-header .nav-tabs{border-radius:14px}
+.nav-tabs a[aria-current]{font-weight:620}
+.chapter-contents a,.chapter-heading,.guide-content,.transport,.step-index{font-variant-numeric:tabular-nums}
+.stage .segment{border-radius:12px}
+.stage-tools button.tweak,.guide-content button,.player .step-index{border-radius:10px}
+.stage-tools .tool{border-radius:10px}
+.guide-content h2{text-wrap:balance}
+@media(max-width:710px){
+ .app-header .nav-tabs{border-radius:20px}
+ .app-header .nav-glass{border-radius:16px}
+ .guide-content h2{line-height:1.45}
 }

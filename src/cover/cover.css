@@ -31,26 +31,26 @@ body:has(#front:not([hidden])){margin:0}
 #front nav{font-size:14px;gap:clamp(20px,3.1vw,48px);font-weight:520}
 #front nav a,#front nav button{line-height:42px;white-space:nowrap}
 #front .cover-repo{gap:4px;font-weight:590}
-#front .cover-intro{display:grid;grid-template-columns:43fr 57fr;align-items:center;min-height:clamp(505px,46vw,720px);padding:25px 0 clamp(45px,5vw,85px)}
+#front .cover-intro{display:grid;grid-template-columns:43fr 57fr;align-items:center;min-height:clamp(456px,43vw,660px);padding:16px 0 clamp(32px,3.5vw,56px)}
 #front .cover-copy{padding:0 0 28px;z-index:1;position:relative}
 #front .cover-edition{gap:12px;font-size:clamp(15px,1.37vw,19px);font-weight:590;color:var(--front-blue);line-height:1.55}
 #front .cover-edition span{height:15px;width:1px;background:currentColor;opacity:.55}
-#front h1{font-weight:750;font-size:clamp(67px,7.6vw,110px);letter-spacing:-.018em;line-height:1.17;margin:16px 0 21px -.03em;white-space:nowrap}
-#front .cover-copy p{color:var(--front-sub);font-size:clamp(16px,1.48vw,21px);line-height:1.8;letter-spacing:-.01em;text-wrap:pretty}
-#front .cover-start{gap:clamp(23px,2.4vw,36px);margin-top:34px}
+#front h1{font-weight:750;font-size:clamp(67px,7.6vw,110px);letter-spacing:-.018em;line-height:1.17;margin:16px 0 20px -.03em;white-space:nowrap}
+#front .cover-copy p{color:var(--front-sub);font-size:clamp(16px,1.48vw,21px);line-height:1.8;letter-spacing:-.01em;text-wrap:balance}
+#front .cover-start{gap:24px;margin-top:32px}
 #front .cover-start a{justify-content:center;gap:7px;white-space:nowrap;font-size:17px;font-weight:530;color:var(--front-blue);min-height:48px}
-#front #cover-read{gap:11px;border-radius:40px;padding:0 25px 0 28px;background:var(--front-cta);color:#fff;min-height:51px}
+#front #cover-read{gap:11px;border-radius:14px;padding:0 24px;background:var(--front-cta);color:#fff;min-height:51px}
 #front #cover-read:hover{background:#147ceb}
 #front #cover-read:active{scale:.975}
 #front .cover-start a svg{transition:translate .25s}
 #front .cover-start a:hover svg{translate:3px 0}
-#front #cover-last{position:absolute;left:2px;bottom:-7px;font-size:13px;color:var(--front-sub)}
+#front #cover-last{position:absolute;left:0;bottom:-7px;font-size:13px;color:var(--front-sub)}
 #front .cover-figure{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-self:center}
 #front .cover-object{position:relative;width:108%;aspect-ratio:1.42;cursor:grab;user-select:none;touch-action:pan-y;outline-offset:-5px;contain:layout paint}
 #front .cover-object:active{cursor:grabbing}
 #front .cover-object canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 #front .cover-deck{height:47px;gap:17px;width:min(375px,80%);margin-top:9px}
-#front #fold-play{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;flex:none;background:var(--front-pale)}
+#front #fold-play{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none;background:var(--front-pale)}
 #front #fold-play:hover{color:var(--front-blue)}
 #front #fold-play:focus-visible{border-radius:50%}
 #front #fold-play[aria-pressed=true] .symbol-play,#front #fold-play:not([aria-pressed=true]) .symbol-pause{display:none}
@@ -63,9 +63,10 @@ body:has(#front:not([hidden])){margin:0}
 #front .cover-slider:has(:focus-visible){outline:2px solid var(--front-accent);outline-offset:2px;border-radius:6px}
 #front #fold-explain{height:44px;gap:7px;color:var(--front-sub);white-space:nowrap;font-size:14px;font-weight:520;font-variant-numeric:tabular-nums;margin-left:4px}
 #front #fold-explain:hover{color:var(--front-blue)}
-#front .cover-directory-head{border-top:1px solid var(--front-line);padding:38px 0 17px;justify-content:space-between;gap:12px}
+#front .cover-directory-head{border-top:1px solid var(--front-line);padding:32px 0 16px;justify-content:space-between;gap:12px}
 #front h2{font-size:clamp(27px,2.55vw,36px);font-weight:660;letter-spacing:-.045em;line-height:1.34}
 #front .cover-directory-head span{color:var(--front-sub);font-size:15px}
+#front .cover-chapters a.cover-review,#front .cover-chapters a.cover-review span{color:var(--front-blue);font-weight:540}
 #front .cover-chapters details{border-bottom:1px solid var(--front-line)}
 #front .cover-chapters summary{display:grid;grid-template-columns:56px 1fr auto 21px;align-items:center;gap:14px;font-size:clamp(17px,1.48vw,21px);font-weight:560;min-height:76px;list-style:none;line-height:1.42;padding:9px 0;transition:color .18s}
 #front .cover-chapters summary::-webkit-details-marker{display:none}
@@ -116,14 +117,14 @@ body:has(#front:not([hidden])){margin:0}
   #front .cover-logo svg{width:27px}
   #front nav{font-size:13.5px;gap:18px}
   #front nav a:nth-of-type(2),#front nav a:nth-of-type(3){display:none}
-  #front .cover-intro{grid-template-columns:1fr;padding:36px 0 39px;gap:4px}
+  #front .cover-intro{grid-template-columns:1fr;padding:32px 0;gap:4px}
   #front .cover-copy{text-align:center;padding-bottom:0}
   #front .cover-edition,#front .cover-start{justify-content:center}
   #front .cover-edition{font-size:14.5px}
   #front h1{margin:10px 0 12px;font-size:clamp(53px,13.6vw,77px)}
   #front .cover-copy p{font-size:clamp(14px,3.7vw,16px);max-width:440px;margin:auto;line-height:1.74}
   #front .cover-copy p br{display:block}
-  #front .cover-start{margin-top:20px;gap:26px}
+  #front .cover-start{margin-top:20px;gap:24px}
   #front #cover-read{padding:0 20px;min-height:44px}
   #front .cover-start a{font-size:15.5px;min-height:44px}
   #front .cover-figure{margin-top:6px}
@@ -132,7 +133,7 @@ body:has(#front:not([hidden])){margin:0}
   #front #cover-last:empty{display:none}
   #front .cover-object{margin-block:-2px}
   #front .cover-deck{gap:17px;margin-top:0;width:min(319px,94%)}
-  #front .cover-directory-head{padding:27px 0 12px}
+  #front .cover-directory-head{padding:24px 0 12px}
   #front .cover-directory-head span{font-size:13px}
   #front .cover-directory-head h2{font-size:24px}
   #front .cover-chapters summary{min-height:65px;grid-template-columns:29px 1fr auto 17px;gap:9px;font-size:16px}
@@ -140,14 +141,14 @@ body:has(#front:not([hidden])){margin:0}
   #front .cover-chapters details:nth-last-child(-n+2) summary{grid-template-columns:43px 1fr auto 17px}
   #front .cover-chapters details:nth-last-child(-n+2) summary span{font-size:12px}
   #front summary small{font-size:12px}
-  #front .cover-chapters details div{grid-template-columns:1fr;padding:0 0 15px}
+  #front .cover-chapters details div{grid-template-columns:1fr;padding:0 4px 16px 12px}
   #front .cover-chapters details a{font-size:15px}
   #front .cover-chapters a span{flex-basis:40px}
   #front .cover-credits{padding-block:24px}
   #front .cover-credits>div span{width:100%}
   #front #fold-info{padding:21px}
 }
-@media(max-width:480px){#front nav a:first-of-type{display:none}}
+@media(max-width:380px){#front nav a:first-of-type{display:none}}
 @media(max-width:355px){
   #front .cover-logo{font-size:16.5px}
   #front nav{gap:13px;font-size:12px}
@@ -163,3 +164,34 @@ body:has(#front:not([hidden])){margin:0}
 }
 @media(prefers-reduced-motion:reduce){#front *,#front *:before,#front *:after{animation:none!important;transition:none!important}}
 #front.front-static *,#front.front-static *:before,#front.front-static *:after{animation:none!important;transition:none!important}
+
+#front #cs-launcher{display:inline-flex;align-items:center;justify-content:center;margin:0 -8px;flex:none}
+#front #cs-launcher .cs-switch{display:inline-grid;place-items:center;width:42px;height:42px;line-height:1}
+#front #cs-launcher a.cs-switch{display:inline-grid}
+@media(max-width:530px){#front .cover-header .cover-repo{display:none}}
+@media(max-width:365px){#front .cover-header nav{gap:10px}}
+
+@media(min-width:761px) and (max-width:1000px){
+  #front .cover-copy p br{display:block}
+  #front .cover-copy p{font-size:clamp(14px,1.75vw,16px)}
+  #front .cover-start{gap:16px}
+  #front .cover-start a{font-size:15px}
+  #front #cover-read{padding-inline:20px}
+}
+@media(min-width:381px) and (max-width:530px){#front nav{gap:12px}}
+
+#front #cover-last,#front .cover-directory-head small,#front .cover-chapters a span{font-variant-numeric:tabular-nums}
+#front #cover-last{line-height:1.5}
+#front .cover-start a{gap:8px}
+#front .cover-chapters summary i{flex:none}
+#front .cover-header nav .cs-switch{border-radius:12px}
+@media(max-width:740px){
+  #front #cover-read{border-radius:12px}
+  #front #cover-last{font-size:13px;margin-top:12px}
+  #front .cover-start{margin-top:24px}
+}
+#front #cover-last{line-height:1.55;overflow-wrap:anywhere;text-wrap:pretty}
+@media(min-width:721px){
+  #front .cover-copy #cover-last:not(:empty){position:static;margin-top:12px}
+  #front .cover-copy:has(#cover-last:not(:empty)){padding-bottom:0}
+}
