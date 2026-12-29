@@ -22,8 +22,8 @@
 .sch-note>span{align-items:center;gap:6px}
 .sch-note>span~b{margin-left:auto}
 .sch-board .sch-inspect{
-  flex:none;min-height:25px;font-size:.8125rem;font-weight:500;color:var(--blue);
-  text-underline-offset:3px;padding-inline:4px
+  flex:none;min-height:36px;min-width:44px;font-size:.8125rem;font-weight:500;color:var(--blue);
+  text-underline-offset:3px;padding-inline:8px;border-radius:8px
 }
 .sch-board .sch-inspect:hover{text-decoration:underline}
 .sch-details{display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);gap:8px}
@@ -282,13 +282,13 @@
 .sch-dial>b{display:flex;flex-direction:column;align-items:center;font:550 .75rem/1.2 var(--mono);color:var(--sub)}
 .sch-dial>b>span{display:none}
 .sch-dial>b>strong{font-size:1.0625rem;color:var(--ink)}
-.sch-map{flex:1;min-width:0;height:106px}
+.sch-map{flex:1;min-width:0;--sch-slot-height:36px}
 .sch-units{width:48px;flex:none;color:var(--sub);font-size:.8125rem}
 .sch-units>*{height:28px;display:flex;align-items:center}
-.sch-units>b{height:22px;font-size:.75rem}
+.sch-units>b{height:var(--sch-slot-height);font-size:.75rem}
 .sch-ports{position:relative;flex:1}
 .sch-residue{display:grid;grid-template-columns:repeat(var(--sch-ii),1fr)}
-.sch-residue>button{height:22px;font:540 .8125rem var(--mono);color:var(--sub)}
+.sch-residue>button{height:var(--sch-slot-height);font:540 .8125rem var(--mono);color:var(--sub)}
 .sch-residue>button[aria-current=step],.sch-residue>button:hover{color:var(--blue);font-weight:680}
 .sch-boardwise{
   position:relative;height:84px;
@@ -316,8 +316,8 @@
   .sch-note{gap:4px 14px}
 }
 @container sch (max-width:560px){
-  .sch-head{align-items:flex-start}
-  .sch-tally{min-height:25px;gap:3px 11px;align-items:center}
+  .sch-head{align-items:center}
+  .sch-tally{min-height:36px;gap:4px 12px;align-items:center}
   .sch-note{gap:4px 11px;font-size:.75rem}
   .sch-note>span~b{margin-left:0}
   .sch-modulo{display:block}

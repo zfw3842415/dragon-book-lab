@@ -47,7 +47,7 @@
 .pdt-header small { font:480 13px var(--mono); color:var(--sub) }
 .pdt-access {
   font-size:clamp(12px,1.7cqw,14px); white-space:nowrap;
-  padding-block:4px; line-height:1.4; border-radius:3px;
+  padding-block:4px; min-height:36px; line-height:1.4; border-radius:8px;
 }
 .pdt-access span {
   gap:5px; font-weight:480;
@@ -163,7 +163,7 @@
   touch-action:pan-y; user-select:none;
 }
 .pdt-scale button {
-  width:clamp(26px,4cqw,34px); height:32px; color:var(--quiet); cursor:ew-resize;
+  width:clamp(28px,4cqw,36px); height:36px; color:var(--quiet); cursor:ew-resize;
   position:relative; touch-action:pan-y; border-radius:2px;
 }
 .pdt-scale button::after {
@@ -287,7 +287,7 @@
   .pdt-cell { font-size:14px }
   .pdt-header strong span { letter-spacing:-.05em }
   .pdt-access span { gap:2px }
-  .pdt-rack { height:30px }
+  .pdt-rack { height:36px }
   .pdt-tag b { font-size:13px }
   .pdt-notes,.pdt-bank { font-size:12px }
   .pdt-compare { font-size:12px; gap:5px }
@@ -300,17 +300,26 @@
     grid-template-columns:var(--pdt-box) 1fr var(--pdt-box); grid-template-rows:auto 26px 33px 26px auto;
     width:min(100%,calc(2 * var(--pdt-box) + 62px));
   }
+  .pdt-diagram[data-size="3"] .pdt-board { --pdt-limit:124px }
+  .pdt-diagram[data-size="2"] .pdt-board { --pdt-limit:110px }
   .pdt-board[data-summary] { grid-template-rows:auto 15px auto }
   .pdt-board[data-summary] .pdt-plate.pdt-C { grid-row:3; flex-direction:column }
   .pdt-plate.pdt-C { grid-row:5; grid-column:3; flex-direction:column-reverse }
   .pdt-equals { display:none }
-  .pdt-side { grid-area:5/1/6/2; align-self:center; flex-direction:column; gap:13px; margin:0 0 24px }
+  .pdt-side { grid-area:5/1/6/2; align-self:center; flex-direction:column; gap:12px; margin:0 0 24px }
   .pdt-terms { flex-direction:column; gap:0 }
   .pdt-hint { grid-area:3/1/4/2; margin:0; line-height:1.7 }
   .pdt-bank { gap:4px }
+  .pdt-access { min-width:40px }
+  .pdt-access span { justify-content:flex-end }
   .pdt-tag b,.pdt-range>span,.pdt-range strong { font-size:12px }
   .pdt-summary { width:100% }
   .pdt-notes { justify-content:center }
+}
+@container pdt (max-width:275px) {
+  .pdt-header { flex-wrap:wrap; gap:0 2px }
+  .pdt-header strong { font-size:13px }
+  .pdt-scale button { width:26px }
 }
 .pdt-diagram[data-reduced] *,:is(.reduced,.reduce) .pdt-diagram * {
   animation:none!important; transition:none!important;

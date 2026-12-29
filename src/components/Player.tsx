@@ -81,14 +81,14 @@ function Guide({frames,i,set,reduced,challenge}:{frames:Frame[];i:number;set:(n:
     return ()=>{api.off('select',onSelect)}
   },[api])
   useEffect(()=>{if(api&&api.selectedScrollSnap()!==i)api.scrollTo(i,reduced)},[api,i,reduced])
-  return <Carousel opts={{startIndex:start.current,align:'start',duration:23,watchResize:true,watchFocus:false,skipSnaps:false}} setApi={setApi} className="step-guide" aria-label="分步讲解">
-    <CarouselContent className="ml-0">{frames.map((f,j)=><CarouselItem key={j} className="pl-0" aria-hidden={j!==i}>
+  return <Carousel opts={{startIndex:start.current,align:'start',duration:reduced?0:23,watchResize:true,watchFocus:false,skipSnaps:false}} setApi={setApi} className="step-guide" aria-label="分步讲解">
+    <CarouselContent className="ml-0">{frames.map((f,j)=><CarouselItem key={j} className="relative pl-0" aria-hidden={j!==i}>
       <div className="guide-content">
         <div className="step-index">{String(j+1).padStart(2,'0')}</div>
         <div><h2>{f.title}</h2><p>{f.text}</p></div>
       </div>
+      {challenge&&j===i&&<button type="button" onClick={challenge} className="ask-experiment"><Lightbulb size={16}/>预测挑战</button>}
     </CarouselItem>)}</CarouselContent>
-    {challenge&&<button type="button" onClick={challenge} className="ask-experiment"><Lightbulb size={16}/>预测挑战</button>}
   </Carousel>
 }
 type Swipe={id:number;x:number;y:number;step:number}
@@ -116,7 +116,9 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
   const [studio,setStudio]=useState(true)
   const unique=useId()
   const stop=useCallback(()=>{setPlaying(false);setSwipe(null)},[])
-  const timerState=useRef({step:-1,version:-1,spent:0})
+  const timerState=useRef({frames,step:-1,version:-1,spent:0})
+  const dial=useRef<SVGCircleElement>(null)
+  const fullscreenButton=useRef<HTMLButtonElement>(null)
   const hero=section.id==='1.1'
   const i=Math.min(frames.length-1,index)
   const count=frames.length, last=i===count-1, frame=frames[i]
@@ -131,8 +133,13 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
   const commit=useCallback((draft:Values,live=false)=>{
     const next=prepare(demo,draft)
     setPrepared(next)
-    if(live)stop()
-    else restart()
+    if(!live){restart();return}
+    stop()
+    // A shorter run must not resurrect an old step when the input grows again.
+    const end=next.frames.length-1
+    setLocation(s=>s.index<=end&&s.previous<=end?s:{
+      index:Math.min(s.index,end),previous:Math.min(s.previous,end)
+    })
   },[demo,stop,restart])
   const change=useCallback((draft:Values,live=false)=>{
     try{commit(draft,live)}
@@ -142,15 +149,29 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
   const duration=Math.max(2550,Math.min(7400,frame.text.length*67+1280))
   useEffect(()=>{
     const timer=timerState.current
-    if(timer.step!==i||timer.version!==version){
-      timer.step=i;timer.version=version;timer.spent=0
+    if(timer.frames!==frames||timer.step!==i||timer.version!==version){
+      timer.frames=frames;timer.step=i;timer.version=version;timer.spent=0
     }
+    // Use lesson time for both the timer and the button arc. Changing speed,
+    // pausing a swipe or moving to the full-screen portal keeps the same offset.
+    const arc=dial.current
+    const offset=Math.max(0,1-timer.spent/duration)
+    if(arc)arc.style.strokeDashoffset=String(last||book.reduced?1:offset)
     if(!playing||swipe)return
-    if(last){stop();return}
+    if(last||document.hidden){stop();return}
     const began=performance.now()
-    const tick=setTimeout(()=>seek(i+1),Math.max(35,(duration-timer.spent)/speed))
-    return ()=>{clearTimeout(tick);timer.spent+=(performance.now()-began)*speed}
-  },[i,version,playing,swipe,last,speed,duration,seek,stop])
+    const remaining=Math.max(35,(duration-timer.spent)/speed)
+    const sweep=!book.reduced&&arc?.animate?.(
+      [{strokeDashoffset:String(offset)},{strokeDashoffset:'0'}],
+      {duration:remaining,easing:'linear',fill:'forwards'}
+    )
+    const tick=setTimeout(()=>document.hidden?stop():seek(i+1),remaining)
+    return ()=>{
+      clearTimeout(tick)
+      if(sweep)sweep.cancel()
+      timer.spent=Math.min(duration,timer.spent+(performance.now()-began)*speed)
+    }
+  },[frames,i,version,playing,swipe,last,speed,duration,seek,stop,expanded,book.reduced])
   useEffect(()=>{
     if(!playing)return
     const check=()=>{
@@ -158,25 +179,27 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
     }
     const modal=new MutationObserver(check)
     modal.observe(document.body,{childList:true})
-    return ()=>modal.disconnect()
+    const onVisibility=()=>{if(document.hidden)stop()}
+    document.addEventListener('visibilitychange',onVisibility)
+    return ()=>{modal.disconnect();document.removeEventListener('visibilitychange',onVisibility)}
   },[playing,stop])
   useEffect(()=>{
     const handle=(e:KeyboardEvent)=>{
-      if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.isComposing||editing)return
-      if((e.target as Element)?.closest('input,textarea,select,[contenteditable="true"],[role="tab"],[role="combobox"],[role="menu"],[role="listbox"]'))return
+      if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.isComposing||editing||document.hidden)return
+      const target=e.target instanceof Element?e.target:null
+      if(target?.closest('input,textarea,select,pre[tabindex],[contenteditable],[role="slider"],[role="tab"],[role="combobox"],[role="menu"],[role="listbox"]'))return
       if(document.querySelector('[role="dialog"]:not(.full-dialog)'))return
-      if(e.code==='Space'&&(e.target as Element)?.closest('button,a'))return
+      const space=e.code==='Space'||e.key===' '
+      if(target?.closest('button,a,[role="button"]')&&(space||(!expanded&&!sight.current?.contains(target))))return
       const r=sight.current?.getBoundingClientRect()
       if(!expanded&&r&&(r.bottom<130||r.top>innerHeight*.8))return
       if(e.key==='ArrowLeft'){e.preventDefault();move(i-1)}
       else if(e.key==='ArrowRight'){e.preventDefault();move(i+1)}
-      else if(e.code==='Space'){e.preventDefault();if(!e.repeat)toggle()}
+      else if(space){e.preventDefault();if(!e.repeat)toggle()}
       else if(e.key.toLowerCase()==='r'){e.preventDefault();if(!e.repeat)restart()}
     }
     window.addEventListener('keydown',handle)
-    const hide=()=>{if(document.hidden)stop()}
-    document.addEventListener('visibilitychange',hide)
-    return ()=>{window.removeEventListener('keydown',handle);document.removeEventListener('visibilitychange',hide)}
+    return ()=>window.removeEventListener('keydown',handle)
   })
   // Suspend just the step clock until the gesture resolves. Taps, scrolling and
   // cancelled swipes resume with the remaining time, without restarting a frame.
@@ -204,17 +227,26 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
   }
   const choose=demo.controls?.find(c=>c.values&&c.values.length>1&&c.values.length<=4&&c.values.join('').length<=30)
   const other=demo.controls?.some(c=>c.key!==choose?.key)||demo.presets?.length
-  const preview=demo.controls?.filter(c=>c.key!==choose?.key).slice(0,2).map(c=>c.label+'  '+values[c.key]?.trim().replace(/\s+/g,' ')).join('   ·   ')
+  const fields=demo.controls?.filter(c=>c.key!==choose?.key).slice(0,2).map(c=>c.label+'  '+values[c.key]?.trim().replace(/\s+/g,' '))??[]
+  const separator='   ·   '
+  const preview=fields.join(separator)
+  const pairedInputs=['9.8','11.4','11.6','11.9'].includes(section.id)&&fields.length===2
   const player=<div className={cn('player',expanded&&'fullscreen-player','player-'+frame.fig.kind,playing&&'is-playing',hero&&'player-hero')} data-section={section.id} aria-label={demo.title} role="region">
     <div className={cn('stage',hero&&studio&&'dark studio-stage',hero&&!studio&&book.dark&&'studio-day')} aria-label="互动图解">
       <div className="stage-toolbar">
         {choose?<div className="segment" role="group" aria-label={choose.label}>
           {choose.values!.map(v=><button key={v} type="button" className={cn(values[choose.key]===v&&'chosen')} aria-pressed={values[choose.key]===v} onClick={()=>{if(values[choose.key]!==v)change({...values,[choose.key]:v})}}>{values[choose.key]===v&&<motion.i layoutId={unique+'-focus'} className="switch-lens" transition={book.reduced?{duration:0}:{type:'spring',stiffness:455,damping:35,mass:.86}}/>}<span>{v}</span></button>)}
-        </div>:preview?<button type="button" className="diagram-name diagram-input" onClick={()=>{stop();setEditing({draft:values})}} title="编辑输入">{preview}</button>:<div className="diagram-name">{demo.title}</div>}
+        </div>:preview?<button type="button" className="diagram-name diagram-input" onClick={()=>{stop();setEditing({draft:values})}} title={'编辑输入 · '+preview}>
+          {preview.length>80?preview.slice(0,76).trimEnd()+'…':pairedInputs?<>
+            <span className="input-pair">{fields[0]}</span>
+            <span className="input-divider">{separator}</span>
+            <span className="input-pair">{fields[1]}</span>
+          </>:preview}
+        </button>:<div className="diagram-name">{demo.title}</div>}
         <div className="stage-tools">
           {hero&&<Tool className="scene-light" label={studio?'切换到浅色面板':'切换到深色面板'} onClick={()=>setStudio(x=>!x)}>{studio?<Sun/>:<Moon/>}</Tool>}
           {!!other&&<Button type="button" variant="ghost" aria-label="调整输入" className="tweak" onClick={()=>{stop();setEditing({draft:values})}}><SlidersHorizontal/><span>调整输入</span></Button>}
-          <Tool label={expanded?'退出全屏':'全屏演示'} onClick={()=>expand(!expanded)}>{expanded?<Minimize/>:<Maximize/>}</Tool>
+          <Tool ref={fullscreenButton} label={expanded?'退出全屏':'全屏演示'} onClick={()=>expand(!expanded)}>{expanded?<Minimize/>:<Maximize/>}</Tool>
         </div>
       </div>
       <div className={'stage-body view-'+frame.fig.kind} key={version}
@@ -224,7 +256,12 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
       <div className="player-controls">
         <div className="transport">
           <Tool label="上一步" tip="上一步  ←" disabled={!i} onClick={()=>move(i-1)}><ChevronLeft/></Tool>
-          <Tool label={playing?'暂停演示':last?'重新播放':'播放演示'} tip={playing?'暂停  Space':'播放  Space'} className="play" onClick={toggle}><span aria-hidden="true" className="play-sheen"/>{playing?<Pause fill="currentColor"/>:<Play className="play-icon" fill="currentColor"/>}</Tool>
+          <Tool label={playing?'暂停演示':last?'重新播放':'播放演示'} tip={playing?'暂停  Space':last?'重新播放  Space':'播放  Space'} className="play" onClick={toggle}>
+            <svg className="step-dial" aria-hidden="true" viewBox="0 0 44 44">
+              <circle ref={dial} cx="22" cy="22" r="18.5" pathLength="1" strokeDasharray="1" strokeDashoffset="1"/>
+            </svg>
+            {playing?<Pause fill="currentColor"/>:last?<RotateCcw/>:<Play className="play-icon" fill="currentColor"/>}
+          </Tool>
           <Tool label="下一步" tip="下一步  →" disabled={last} onClick={()=>move(i+1)}><ChevronRight/></Tool>
         </div>
         <Timeline frames={frames} index={i} move={move} stop={stop} reduced={book.reduced}/>
@@ -235,11 +272,19 @@ function Runner({demo,book,section,resetOnMount}:{demo:Demo;book:Book;section:Se
         <Tool label="从头开始" tip="从头开始  R" className="restart" onClick={restart}><RotateCcw/></Tool>
       </div>
     </div>
-    <Guide frames={frames} i={i} set={move} reduced={book.reduced} key={version} challenge={task?()=>{stop();ask(true)}:undefined}/>
+    <Guide frames={frames} i={i} set={move} reduced={book.reduced} key={version+'-'+count} challenge={task?()=>{stop();ask(true)}:undefined}/>
     <span role="status" className="sr-only">第 {i+1} 步，共 {count} 步。{frame.title}。{frame.text}</span>
   </div>
   return <div className="player-wrap" ref={sight}>
-    {expanded?<Dialog open onOpenChange={expand}><DialogContent className="full-dialog" showCloseButton={false}><DialogTitle className="sr-only">{demo.title}</DialogTitle><DialogDescription className="sr-only">按 Esc 退出全屏</DialogDescription>{player}</DialogContent></Dialog>:player}
+    {expanded?<Dialog open onOpenChange={expand}>
+      <DialogContent className="full-dialog" showCloseButton={false}
+        onOpenAutoFocus={e=>{e.preventDefault();(e.target as HTMLElement).focus({preventScroll:true})}}
+        onCloseAutoFocus={e=>{e.preventDefault();fullscreenButton.current?.focus({preventScroll:true})}}>
+        <DialogTitle className="sr-only">{demo.title}</DialogTitle>
+        <DialogDescription className="sr-only">按 Esc 退出全屏</DialogDescription>
+        {player}
+      </DialogContent>
+    </Dialog>:player}
     {challenge&&task&&<Challenge book={book} task={task} id={section.id} close={()=>ask(false)}/>}
     {editing&&<Params demo={demo} values={editing.draft} submit={commit} close={()=>setEditing(null)} notice={editing.notice}/>}
   </div>

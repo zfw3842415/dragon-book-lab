@@ -99,8 +99,8 @@
 /* Each row is a contiguous address range. The final cell is the fixed sentinel. */
 .scn-banks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(19px,4cqw,42px);position:relative}
 .scn-bank {min-width:0;padding-bottom:34px}
-.scn-bank-head {padding-bottom:7px;font-weight:540;color:var(--sub);min-height:31px}
-.scn-bank-head button {gap:5px;min-height:25px;white-space:nowrap}
+.scn-bank-head {padding-bottom:4px;font-weight:540;color:var(--sub)}
+.scn-bank-head button {gap:4px;min-height:36px;white-space:nowrap}
 .scn-bank-head button:not(:disabled):hover {text-decoration:underline;text-underline-offset:4px}
 .scn-bank-head button>span {color:var(--sub);font:460 12px/1.35 var(--mono);padding-left:7px}
 .scn-bank-head button>b {font:620 15px/1.2 var(--mono)}
@@ -299,7 +299,6 @@
   .scn-topline .scn-hint {display:none}
   .scn-topline .scn-forward {margin-left:4px;padding-left:10px}
   .scn-banks {grid-template-columns:minmax(0,1fr);gap:9px}
-  .scn-bank-head {padding-bottom:4px;min-height:28px}
   .scn-slot {height:39px}
   .scn-registers {display:flex;align-items:stretch;flex-direction:column;gap:0}
   .scn-building {min-height:30px}

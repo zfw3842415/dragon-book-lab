@@ -847,9 +847,12 @@ function Contexts({flow,objects,recursive}:{flow:ModelContext;objects:string[];r
     }
     return [midway(sorted.indexOf(i),col.length,w),long?368:213]
   })
+  const sideLoop=(i:number)=>portrait&&entries.filter(k=>k===i).length>1&&xy[i][0]+nodeW/2+34<w
   function edge(i:number,j:number):Curve{
     const [x,y]=xy[i],[u,v]=xy[j],right=x+nodeW/2
     if(i===j){
+      // Keep the recursive edge clear of the entry arrows that converge above walk.
+      if(sideLoop(i))return [right+1,y-15,right+35,y-15,right+35,y+15,right+1,y+15]
       const sign=y>h*.68?1:-1
       if(portrait&&sign<0){
         const t=y-nodeH/2-1
@@ -902,7 +905,7 @@ function Contexts({flow,objects,recursive}:{flow:ModelContext;objects:string[];r
           <Wire curve={path} tone={tone} active={inspecting?related:!!(ret||call)} signal={false} dashed={rec}
             opacity={inspecting?related?1:.24:ret||call||overview?.97:rec?.68:.92}/>
           {overview&&i!==j&&<Word x={at[0]+(portrait?12:0)} y={at[1]+(portrait?0:-13)} bold>s</Word>}
-          {i===j&&<Word x={at[0]} y={at[1]+(at[1]>xy[i][1]?-9:8)} tone="source" size={11}>r</Word>}
+          {i===j&&<Word x={sideLoop(i)?xy[i][0]+nodeW/2+13:at[0]} y={sideLoop(i)?xy[i][1]:at[1]+(at[1]>xy[i][1]?-9:8)} tone="source" size={11}>r</Word>}
           {call&&<Signal curve={send(false)} value={points(call.objects)} tone="blue"/>}
           {ret&&<Signal curve={send(true)} value={points(ret.objects)} tone="teal" delay={call?.26:0}/>}
         </g>

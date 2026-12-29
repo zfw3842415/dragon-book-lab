@@ -121,7 +121,7 @@ function Scale() {
       d={'M '+(C+t*R)+' '+(C-3.5)+' v 7 M '+(C-3.5)+' '+(C+t*R)+' h 7'}
       stroke="var(--sub)" strokeWidth="1.25"/>)}
     <text x={358} y={189} className="lin-axis">x</text>
-    <text x={C} y={14} className="lin-axis">y</text>
+    <text x={C+16} y={23} className="lin-axis">y</text>
   </>
 }
 

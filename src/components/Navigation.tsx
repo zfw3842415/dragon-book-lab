@@ -13,7 +13,9 @@ const tabs:[Area,string,LucideIcon][]=[['learn','课程学习',BookOpen],['labs'
 export function Header({book,toggle,collapsed,search,settings}:{book:Book;toggle:()=>void;collapsed:boolean;search:()=>void;settings:()=>void}){
   const {route,update,dark}=book
   const [reading,hideTabs]=useState(false)
+  const inLesson=route.area==='learn'||(route.area==='labs'&&['demo','workbench'].includes(route.anchor))
   useEffect(()=>{
+    if(inLesson){hideTabs(false);return}
     let last=window.scrollY
     hideTabs(false)
     const onScroll=()=>{
@@ -23,8 +25,8 @@ export function Header({book,toggle,collapsed,search,settings}:{book:Book;toggle
     }
     window.addEventListener('scroll',onScroll,{passive:true})
     return ()=>window.removeEventListener('scroll',onScroll)
-  },[route])
-  return <header className={cn('app-header',reading&&'on-page')}>
+  },[route,inLesson])
+  return <header className={cn('app-header',reading&&'on-page',inLesson&&'lesson-bar')}>
     <div className="brand-area">
       <Tool label="打开目录" className="mobile-menu" onClick={toggle}><Menu/></Tool>
       <a href="#/home" className="brand" aria-label="编译原理，返回首页"><Logo/>编译原理<span>第 2 版</span></a>
@@ -42,6 +44,7 @@ export function Header({book,toggle,collapsed,search,settings}:{book:Book;toggle
 function ChapterRow({book,chapter,open,toggle,close}:{book:Book;chapter:Chapter;open:boolean;toggle:()=>void;close:()=>void}){
   const cid=chapter.id
   const selected=getChapter(book.route.id)===chapter&&book.route.area==='learn'
+  const review=selected&&book.route.anchor==='review'&&!!summaries[cid]?.summary
   const done=chapter.sections.every(s=>book.data.done.includes(s.id))
   const n=Number.isNaN(+cid)?cid:cid.padStart(2,'0')
   return <div className={cn('chapter-row',selected&&'in-chapter',open&&'opened')}>
@@ -50,12 +53,12 @@ function ChapterRow({book,chapter,open,toggle,close}:{book:Book;chapter:Chapter;
       <span className="chapter-title">{chapter.short}</span><ChevronRight className="disclose" size={15}/>
     </button>
     <AnimatePresence initial={false}>{open&&<motion.div key="toc" initial={{height:0,opacity:.25}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} transition={{height:{duration:book.reduced?0:.31,ease:[.22,1,.36,1]},opacity:{duration:book.reduced?0:.2}}} className="contents-wrap"><div className="chapter-contents">
-      {chapter.sections.map(s=><a key={s.id} href={'#/learn/'+s.id} onClick={close} aria-current={book.route.id===s.id&&selected?'page':undefined} className={cn(book.data.done.includes(s.id)&&'studied')}>
+      {chapter.sections.map(s=><a key={s.id} href={'#/learn/'+s.id} onClick={close} aria-current={book.route.id===s.id&&selected&&!review?'page':undefined} className={cn(book.data.done.includes(s.id)&&'studied')}>
         <span className="toc-indicator">{book.data.done.includes(s.id)&&<Check size={11} strokeWidth={3}/>}</span>
         <span className="section-no">{s.id}</span>
         <span>{s.title}</span>
       </a>)}
-      {summaries[cid]?.summary&&<a className="chapter-summary-link" href={'#/learn/'+chapter.sections.at(-1)!.id+'/review'} onClick={close}><span className="toc-indicator"/><span className="section-no">{summaries[cid].summary![0]}</span>本章回顾</a>}
+      {summaries[cid]?.summary&&<a className="chapter-summary-link" href={'#/learn/'+chapter.sections.at(-1)!.id+'/review'} aria-current={review?'page':undefined} onClick={close}><span className="toc-indicator"/><span className="section-no">{summaries[cid].summary![0]}</span>本章回顾</a>}
     </div></motion.div>}</AnimatePresence>
   </div>
 }
@@ -87,10 +90,16 @@ export function Sidebar({book,hide,closeMobile}:{book:Book;hide:()=>void;closeMo
     }
     for(const event of inputs)region.addEventListener(event,cancel,{passive:true})
     return cancel
-  },[cid,book.route.id,book.route.area])
+  },[cid,book.route.id,book.route.area,book.route.anchor==='review'])
   const {done}=book.data
   return <div className="sidebar-content">
     <div className="toc-head"><span>章节目录</span><Tool label="收起目录" className="side-close" onClick={hide}><PanelLeftClose/></Tool></div>
+    <nav className="drawer-tabs" aria-label="主导航">
+      {tabs.map(([id,label,Icon])=><a key={id} href={'#/'+id+(id==='learn'?'/'+book.data.last:'')}
+        aria-current={book.route.area===id?'page':undefined} onClick={closeMobile}>
+        <Icon size={18}/>{label}
+      </a>)}
+    </nav>
     <nav className="chapter-list" aria-label="课程目录" ref={scroller}>
       {chapters.map(c=><ChapterRow chapter={c} book={book} key={c.id} open={open.includes(c.id)} close={closeMobile}
         toggle={()=>setOpen(p=>p.includes(c.id)?p.filter(s=>s!==c.id):[...p,c.id])}/>)}

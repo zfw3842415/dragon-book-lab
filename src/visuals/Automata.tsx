@@ -5,6 +5,7 @@ import {automataBeat, type AutomataBeat, type PositionData, type ScanSnapshot} f
 import {epsilonWaves, factors, groupName, label, move, terms, type Dfa, type Nfa, type Regex} from '@/lab/front/regex'
 import {range} from '@/lab/model'
 import type {VisualProps} from './types'
+import {useBoardWidth} from './useBoardWidth'
 import './Automata.css'
 
 type Beat<K extends AutomataBeat['kind']> = Extract<AutomataBeat,{kind:K}>
@@ -318,12 +319,20 @@ function EdgeTrace({p,arc,delay=0,duration=.46,color='var(--blue)'}:{
     transition={{delay:seconds(p,delay),duration:seconds(p,duration),ease:'linear'}}/>
 }
 
-function NfaCanvas({p,b}:View<'piece'|'read'>){
+function NfaCanvas(view:View<'piece'|'read'>){
+  const {ref,width}=useBoardWidth(720)
+  // Enter in the actual orientation. Starting a horizontal graph on phones
+  // would otherwise animate all states through the new vertical edges.
+  return <div ref={ref} className="rxv-net">
+    {width>0&&<NfaDrawing {...view} width={Math.max(240,width)}/>}
+  </div>
+}
+
+function NfaDrawing({p,b,width}:View<'piece'|'read'>&{width:number}){
   const {n}=b
   const part=b.kind==='piece'?b.part:undefined
   const run=b.kind==='read'?b:undefined
   const uid=useId().replace(/[^a-zA-Z0-9_-]/g,'')
-  const {el,width}=useWidth()
   const {points,wires,w,h,r,vertical}=nfaLayout(n,part,width)
   const [pinKey,setInspect]=useStepChoice<string>(p)
   const pin=points.find(v=>pinKey===v.key)
@@ -369,9 +378,9 @@ function NfaCanvas({p,b}:View<'piece'|'read'>){
   const origins=run?.before.filter(q=>wires.some(({link,key})=>
     link.a===q&&link.ch===run.ch&&(!ancestry.size||route.has(key))))
   const colors=['var(--rxv-edge)','var(--blue)','var(--rxv-path)']
-  return <div ref={el} className="rxv-net">
+  return <>
     <div className={'rxv-pan'+(vertical?' rxv-vertical':'')} ref={pan} data-pan="">
-      <svg width={w} height={h} viewBox={'0 0 '+w+' '+h} role="group" aria-label="ε-NFA 状态图，选择圆点可查看出边">
+      <svg key={vertical?'column':'row'} width={w} height={h} viewBox={'0 0 '+w+' '+h} role="group" aria-label="ε-NFA 状态图，选择圆点可查看出边">
         <defs>
           {colors.map((c,i)=><marker key={i} id={uid+'arrow'+i} markerUnits="userSpaceOnUse" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <path d="M0 0 L8 4 L0 8 L1.7 4Z" fill={c}/>
@@ -444,7 +453,7 @@ function NfaCanvas({p,b}:View<'piece'|'read'>){
         <><span>{points.length} 个状态</span><span>{wires.length} 条边</span><span>双圈为终态</span></>}
       <span className="rxv-legend">ε 不读字符</span>
     </div>}
-  </div>
+  </>
 }
 
 // --- From sets of NFA states (or leaf positions) to named DFA states ------

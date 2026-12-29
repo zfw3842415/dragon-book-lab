@@ -1,4 +1,5 @@
-import { useState,useEffect, useMemo, type ReactNode } from 'react'
+import { useState,useEffect,useMemo,useRef, type ReactNode } from 'react'
+import { ArrowLeftRight, WrapText } from 'lucide-react'
 import { BookOpen, BookOpenCheck, Bookmark, Braces, Check, ChevronLeft, ChevronRight, CircleCheck, CircleX, ClipboardCheck, Copy, ListChecks, NotebookPen, RotateCcw, ScrollText, SquarePen } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from './ui/button'
@@ -106,11 +107,34 @@ function Topics({section,open}:{section:Section;open:OpenPage}){
 }
 export function CopyBlock({code,label}:{code:string;label?:string}){
   const [copied,ok]=useState(false)
+  const [wrap,setWrap]=useState(false)
+  const [wide,setWide]=useState(false)
+  const block=useRef<HTMLPreElement>(null)
+  useEffect(()=>{
+    const pre=block.current
+    if(!pre||wrap)return
+    const measure=()=>{if(pre.clientWidth)setWide(pre.scrollWidth>pre.clientWidth+1)}
+    const observer=new ResizeObserver(measure)
+    observer.observe(pre)
+    const text=pre.querySelector('code')
+    if(text)observer.observe(text)
+    measure()
+    return ()=>observer.disconnect()
+  },[code,wrap])
   const copy=async()=>{try{await navigator.clipboard.writeText(code);ok(true);toast.success('已复制');setTimeout(()=>ok(false),1800)}
     catch{toast.error('当前浏览器无法直接复制，请选中文字后复制。')}}
   return <div className="code-block">
-    <div><span>{label??'示例'}</span><Tool label="复制示例" onClick={copy}>{copied?<Check/>:<Copy/>}</Tool></div>
-    <pre><code>{code}</code></pre>
+    <div>
+      <span>{label??'示例'}</span>
+      {(wide||wrap)&&<button type="button" className="code-wrap" aria-label="自动换行"
+        aria-pressed={wrap} onClick={()=>setWrap(on=>!on)}>
+        {wrap?<Check size={16}/>:<WrapText size={16}/>}换行
+      </button>}
+      <Tool label="复制示例" onClick={copy}>{copied?<Check/>:<Copy/>}</Tool>
+    </div>
+    <pre ref={block} data-wrap={wrap} tabIndex={wide&&!wrap?0:undefined}
+      aria-label={wide&&!wrap?'示例代码，可横向滚动或开启自动换行':undefined}><code>{code}</code></pre>
+    {wide&&!wrap&&<small className="scroll-hint" aria-hidden="true"><ArrowLeftRight size={15}/>左右滑动查看整行</small>}
   </div>
 }
 export function ChapterReview({section,book,open}:{section:Section;book:Book;open:OpenPage}){
@@ -136,12 +160,11 @@ export function Lesson({section,book,open,note}:{section:Section;book:Book;open:
   const saved=data.saved.includes(section.id),done=data.done.includes(section.id)
   const index=sections.indexOf(section)
   const prev=sections[index-1],next=sections[index+1]
-  const [tab,setTab]=useState('concept')
+  const tab=['example','quiz','review'].includes(route.anchor)?route.anchor:'concept'
   const endPage=Math.max(section.page,next&&getChapter(next.id)===chapter?next.page:chapter.end)
   useEffect(()=>{
     const a=route.anchor
-    setTab(['example','quiz','review'].includes(a)?a:'concept')
-    if(!a)return
+    if(!a||route.tabChange)return
     const timer=setTimeout(()=>{
       const target=document.getElementById(a.startsWith('topic-')?a:'reading')
       target?.scrollIntoView({block:'start',behavior:'instant'})
@@ -166,7 +189,7 @@ export function Lesson({section,book,open,note}:{section:Section;book:Book;open:
     <p className="intro-copy">{demo?.intro||demo?.title||section.lead}</p>
     <Player section={section} book={book}/>
     {chapter.id==='A'&&<div className="bench-action"><Button variant="outline" onClick={()=>go('labs',section.id,'workbench')}><Braces/>打开编译工作台</Button></div>}
-    <Tabs value={tab} onValueChange={setTab} className="lesson-tabs" id="reading">
+    <Tabs value={tab} onValueChange={book.selectTab} className="lesson-tabs" id="reading">
       <TabsList className="tabstrip" aria-label="课程内容">
         <TabsTrigger value="concept"><BookOpen/>知识讲解</TabsTrigger>
         <TabsTrigger value="example"><Braces/>案例推演</TabsTrigger>

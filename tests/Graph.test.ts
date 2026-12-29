@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
 import { middleDemos } from '../src/lab/middle'
 import { frontDemos } from '../src/lab/front'
 import { defaults } from '../src/lab/model'
@@ -98,4 +102,52 @@ test('Static link initialization follows S to Q to P before wiring R to P',()=>{
   const timing=traversal(d,layouts.get(frames[1].fig as GraphFigure),id,2,'访问链')
   const order=d.edges.slice().sort((a,b)=>timing.get(a.key)!.delay-timing.get(b.key)!.delay)
   assert.deepEqual(order.map(e=>e.from+e.to),['SQ','QP','RP'])
+})
+
+// The overlay animates a short stroke along a cable. The underlying arrow
+// must already connect both nodes before the first animation tick.
+for(const width of [327,750]) test('8.5 renders full DAG wires on entry and relayout at '+width+'px',async t=>{
+  const vite=await createServer({
+    root:fileURLToPath(new URL('../',import.meta.url)),configFile:false,appType:'custom',
+    optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,hmr:false,watch:null,ws:false},
+    plugins:[{
+      name:'graph-test-width',enforce:'pre',
+      load(id){
+        if(id.endsWith('/src/visuals/useBoardWidth.ts'))
+          return 'export const useBoardWidth=()=>({ref:null,width:'+width+'})'
+      }
+    }]
+  })
+  t.after(()=>vite.close())
+  const {default:Graph}=await vite.ssrLoadModule('/src/visuals/Graph.tsx') as typeof import('../src/visuals/Graph')
+  const id='8.5', demo=demos[id], values=defaults(demo), frames=demo.build(values)
+  const layouts=graphLayouts(frames,width,id), noop=()=>{}
+  let inserted=false, reflowed=false
+  for(const [index,{fig}] of frames.entries()){
+    if(fig.kind!=='graph')continue
+    const previous=Math.max(0,index-1), before=frames[previous].fig
+    const old=before.kind==='graph'?layouts.get(before)?.edges:undefined
+    const {edges}=layouts.get(fig)!
+    const starting=edges.map(edge=>{
+      const prior=old?.find(e=>e.key===edge.key)
+      if(!prior)inserted=true
+      else if(route(prior.curve)!==route(edge.curve))reflowed=true
+      return prior??edge
+    })
+    for(const reduced of [false,true]){
+      const html=renderToStaticMarkup(createElement(Graph,{
+        id,fig,frames,index,previous,values,playing:true,speed:1,reduced,
+        jump:noop,change:noop,pause:noop,fallback:null
+      }))
+      const paths=[...html.matchAll(/<path\b[^>]*>/g)]
+        .filter(([tag])=>/\bclass="[^"]*\bdgx-wire\b/.test(tag))
+        .map(([tag])=>tag.match(/\sd="([^"]+)"/)?.[1])
+      // An existing edge can interpolate from its last full curve. Reduced
+      // motion must use the destination geometry immediately. Keep duplicates
+      // when comparing paths because p * q may share both operand nodes.
+      const expected=(reduced?edges:starting).map(e=>route(e.curve))
+      assert.deepEqual(paths.sort(),expected.sort(),'Frame '+index+', reduced='+reduced)
+    }
+  }
+  assert.ok(inserted&&reflowed,'The example must exercise both edge creation and relayout')
 })

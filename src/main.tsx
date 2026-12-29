@@ -8,6 +8,7 @@ import './styles/reader.css'
 import './styles/responsive.css'
 import App from './App'
 import './styles/studio.css'
+import './styles/lesson-controls.css'
 const host=document.getElementById('root')!
 const style=document.querySelector<HTMLLinkElement>('[data-course-style]')
 let root:ReturnType<typeof createRoot>|undefined

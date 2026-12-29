@@ -5,6 +5,7 @@ import type { Figure } from '@/lab/model'
 import type { ProcessorState, AllocationState } from '@/lab/middle/registers'
 import type { AddressState, CostRow } from '@/lab/middle/selection'
 import type { VisualProps } from './types'
+import {useBoardWidth} from './useBoardWidth'
 import './Registers.css'
 
 type Graph=Extract<Figure,{kind:'graph'}>
@@ -29,21 +30,6 @@ const duration=(s:VisualProps,time:number)=>s.reduced?0:time/Math.max(.5,s.speed
 const curve=[.24,.72,.19,1] as const
 const moving=(s:VisualProps)=>!s.reduced&&s.previous!==s.index
 
-// Actual coordinate space for traces, stack moves and the narrow, folded bus.
-function useStageWidth(){
-  const ref=useRef<HTMLDivElement>(null)
-  const [width,setWidth]=useState(750)
-  useLayoutEffect(()=>{
-    const el=ref.current
-    if(!el)return
-    const measure=()=>{if(el.clientWidth)setWidth(el.clientWidth)}
-    measure()
-    const observer=new ResizeObserver(measure)
-    observer.observe(el)
-    return ()=>observer.disconnect()
-  },[])
-  return {ref,width}
-}
 function useFocusedCell(index:number){
   const [focus,setFocus]=useState({index,id:''})
   return [focus.index===index?focus.id:'',(id:string)=>setFocus(old=>old.index===index&&id===old.id?old:{index,id})] as const
@@ -82,7 +68,7 @@ function Pulse({points,ink,s,time=.62,delay=0,label}:{points:Point[];ink:string;
 const instructionTone=(line:string)=>line.startsWith('LD ')||line.startsWith('PUSH ')?'var(--blue)':line.startsWith('ST ')?'var(--orange)':'var(--sub)'
 const operandPattern=/^(?:tmp\d+|[RS]\d+|#-?\d+|[a-z]|\d+)$/
 const cellId=(name:string)=>name.startsWith('#')?'#':name
-function Assembly({line,focus,inspect}:{line:string;focus?:string;inspect?:(id:string)=>void}){
+function Assembly({line,focus,selected,inspect}:{line:string;focus?:string;selected?:string;inspect?:(id:string)=>void}){
   const opcode=/^[A-Z]+\b/.exec(line)?.[0]
   const text=opcode?line.slice(opcode.length).trimStart():line
   return <code className="rg-asm">{opcode&&<><b>{opcode}</b>{' '}</>}{text.split(/(tmp\d+|[RS]\d+|#-?\d+|[a-z]|\d+)/g).map((raw,i)=>{
@@ -90,7 +76,7 @@ function Assembly({line,focus,inspect}:{line:string;focus?:string;inspect?:(id:s
     const id=cellId(!opcode&&/^\d+$/.test(raw)?'#'+raw:raw)
     const place=raw.startsWith('#')?raw:id
     const match=focus===place||focus===id
-    return inspect?<button type="button" key={i} data-place={place} title={'查看 '+raw}
+    return inspect?<button type="button" key={i} data-place={place} title={'查看 '+raw} aria-pressed={selected===id}
       className={match?'rg-symbol':''} onClick={()=>inspect(id)}>{raw}</button>:
       <span key={i} data-place={place} className={match?'rg-symbol':''}>{raw}</span>
   })}</code>
@@ -225,8 +211,8 @@ function circuit(s:Stage,cpu:ProcessorState,program:Listing):Circuit{
   return {height,mobile,core,memory,file,cells,activeY,first,lineTop,lineHeight,capacity}
 }
 
-function Disassembly({layout,program,cpu,s,focus,pick}:{
-  layout:Circuit;program:Listing;cpu:ProcessorState;s:Stage;focus:string;pick:(key:string)=>void
+function Disassembly({layout,program,cpu,s,focus,selected,pick}:{
+  layout:Circuit;program:Listing;cpu:ProcessorState;s:Stage;focus:string;selected:string;pick:(key:string)=>void
 }){
   const {core,first,capacity,lineTop,lineHeight,activeY}=layout
   const visible=program.rows.slice(first,first+capacity)
@@ -239,7 +225,7 @@ function Disassembly({layout,program,cpu,s,focus,pick}:{
     {visible.map((row,i)=>{
       const current=program.active===first+i
       const content=<><span className="rg-gutter">{row.number==null?'·':String(row.number).padStart(2,'0')}</span>
-        <Assembly line={row.line} focus={focus} inspect={current?pick:undefined}/></>
+        <Assembly line={row.line} focus={focus} selected={selected} inspect={current?pick:undefined}/></>
       const props={className:'rg-line'+(current?' rg-line-current':'')+(row.source?' rg-source':''),
         style:{height:lineHeight},animate:{opacity:1,y:lineTop+i*lineHeight},
         transition:{duration:duration(s,.31),ease:curve}}
@@ -432,7 +418,7 @@ function Processor({s,cpu,fig,entries}:{s:Stage;cpu:ProcessorState;fig:Trace;ent
           {!layout.mobile&&<small>{cpu.stack?'栈底在下':s.id==='8.6'?'共享同值的名字':'当前值'}</small>}
         </div>
       </div>
-      <Disassembly layout={layout} s={s} cpu={cpu} program={program} focus={focus} pick={toggle}/>
+      <Disassembly layout={layout} s={s} cpu={cpu} program={program} focus={focus} selected={selected} pick={toggle}/>
       <Bus layout={layout} s={s} cpu={cpu} before={before} focus={cellId(focus)}/>
       {layout.cells.map(cell=><StateCell key={cell.id} cell={cell} s={s} cpu={cpu} before={before} picked={cellId(focus)}
         pressed={selected===cell.id} onSelect={()=>toggle(cell.id)}/>)}
@@ -536,7 +522,7 @@ function Allocation({s,fig,a}:{s:Stage;fig:Graph;a:AllocationState}){
         <code>{a.stack.length}/{count}</code>
       </div>
       <div className="rg-stack" style={{left:x,top:y+25,width:side,height:50}}>
-        {range(count).map(i=><span key={i}>{i+1}</span>)}
+        {range(count).map(i=><span aria-hidden="true" key={i}>{i<a.stack.length?'\u00a0':i+1}</span>)}
         <motion.i aria-hidden initial={false} animate={{x:a.stack.length*stackW,opacity:a.stack.length?1:0}}
           transition={{duration:duration(s,.4),ease:curve}}/>
       </div>
@@ -845,10 +831,10 @@ function Sheet({s}:{s:Stage}){
 }
 
 export default function Registers(props:VisualProps){
-  const {ref,width}=useStageWidth()
+  const {ref,width}=useBoardWidth(750)
   if(!['8.1','8.2','8.6','8.8','8.9','8.10','8.11'].includes(props.id))return props.fallback
   const key=props.id+JSON.stringify(props.values)
   return <div ref={ref} className="rg-stage" data-reduced={props.reduced||undefined}>
-    <Sheet key={key} s={{...props,width}}/>
+    {width>0&&<Sheet key={key} s={{...props,width}}/>}
   </div>
 }

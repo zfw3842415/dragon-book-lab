@@ -3,6 +3,7 @@ import { AnimatePresence, LayoutGroup, motion, MotionConfig } from 'motion/react
 import { ArrowDown, ArrowRight, ChevronRight } from 'lucide-react'
 import { expressionView, grouped, ops, post, priority, valueRoute, type compileExpression, type Expr, type Transfer, type TreeTrace } from '@/lab/front/expression'
 import type { VisualProps } from './types'
+import { useBoardWidth } from './useBoardWidth'
 import './Pipeline.css'
 
 type Compilation = ReturnType<typeof compileExpression>
@@ -38,22 +39,6 @@ function arrange(widths:number[], width:number, gap:number, line:number, align:'
   finish()
   return {boxes,height:y+line,wrapped:y>0}
 }
-function useDimensions() {
-  const ref=useRef<HTMLDivElement>(null)
-  const [width,setWidth]=useState(740)
-  useLayoutEffect(()=>{
-    const area=ref.current
-    if(!area) return
-    const measure=()=>{
-      if(area.clientWidth) setWidth(area.clientWidth)
-    }
-    measure()
-    const observer=new ResizeObserver(measure)
-    observer.observe(area)
-    return ()=>observer.disconnect()
-  },[])
-  return {ref,width}
-}
 
 function path(a:Point,b:Point) {
   const dy=(b.y-a.y)*.53
@@ -82,7 +67,12 @@ function routing(width:number,view:Transfer,final:Transfer) {
   const size=narrow?30:width<595?35:39
   const gap=narrow?5:width<595?6:9
   const cell=(t:string)=>Math.max(size,t.length*(narrow?8.55:9.65)+14)
-  const queue=arrange([...tokens,'$'].map(cell),usable,gap,44,'left')
+  const inputWidths=[...tokens,'$'].map(cell)
+  // In the infix exercise a scrollbar can move just the closing parenthesis
+  // to another row. Spend spare space on gaps only after fitting the tokens.
+  const spare=usable-inputWidths.reduce((sum,w)=>sum+w,0)
+  const inputGap=!calls&&narrow&&spare>=0?Math.min(gap,Math.floor(spare/tokens.length)):gap
+  const queue=arrange(inputWidths,usable,inputGap,44,'left')
   const output=arrange(final.emitted.map(pos=>cell(tokens[pos])),usable,gap,44,'left')
   const stack=arrange(calls?calls.map(c=>c.pending===undefined?size:2*size+4):stacked.map(()=>size),usable,gap,44,'left')
   const pad=rail?16:35
@@ -133,7 +123,12 @@ function Decision({p,view,wide}:{p:Canvas;view:Transfer;wide:boolean}) {
   </div>
 }
 function Transfers({view,p}:{view:Transfer;p:Canvas}) {
-  const {frames,index,previous,duration,reduced,jump}=p
+  const {frames,index,previous,reduced,jump}=p
+  const lastWidth=useRef(p.width)
+  const resizing=p.id==='2.1'&&lastWidth.current!==p.width
+  useLayoutEffect(()=>{lastWidth.current=p.width},[p.width])
+  // Reflow is not a parser step. Only animate the actual token transfers.
+  const duration=resizing?0:p.duration
   const wide=p.width>=735
   const width=wide?p.width-Math.min(255,Math.round(p.width*.26)):p.width
   const history=frames.map(f=>expressionView(f.fig) as Transfer)
@@ -169,7 +164,7 @@ function Transfers({view,p}:{view:Transfer;p:Canvas}) {
   <div className="cxp-transfer" role="group" aria-label={calls?'递归下降翻译过程':'中缀转后缀过程'} style={{height,width}}>
     {lanes.map(({y,h},i)=><div key={labels[i]} className={'cxp-lane cxp-lane-'+i+(rail?'':' is-small')}
       style={{top:y,height:h}}>
-      <span>{labels[i]}<small>{notes[i]}</small></span>
+      <span><span>{labels[i]}</span><small>{notes[i]}</small></span>
     </div>)}
     {draw&&<svg aria-hidden className="cxp-wires" width={width} height={height}>
       <motion.path key={'travel-'+previous+'-'+index} d={travel} className={'cxp-route'+(preview?' is-preview':'')}
@@ -220,12 +215,13 @@ function Transfers({view,p}:{view:Transfer;p:Canvas}) {
 }
 
 function Studio(props:VisualProps) {
-  const {ref,width}=useDimensions()
+  const {ref,width}=useBoardWidth(740)
   const [details,setDetails]=useState(false)
   const [selected,setSelected]=useState<number>()
   const group=useId()
   const view=expressionView(props.fig)
   if(!view) return props.fallback
+  if(!width) return <div ref={ref} className="cxp"/>
   const duration=props.reduced?0:.62/Math.max(.5,props.speed)
   const p={...props,width,duration}
   const foot=(props.fig.kind==='trace'||props.fig.kind==='graph')&&props.fig.footer
@@ -317,13 +313,37 @@ function sourceLine(words:Word[],width:number){
   const unit=width<460?9.7:11.3
   const widths=words.map((w,i)=>{
     const gap=Math.min(i?w.gap:0,3)+Math.min(words[i+1]?.gap??0,3)
-    return Math.max(20,unit*(w.text.length+gap*.5)+4)
+    return Math.max(width<290?24:28,unit*(w.text.length+gap*.5)+4)
   })
-  return arrange(widths,width-8,width<460?1:2,34)
+  const usable=width-8,gap=width<460?1:2
+  const strip=arrange(widths,usable,gap,34)
+  if(!strip.wrapped)return strip
+  // Balance wrapped expressions without changing the token hit areas. Prefer
+  // keeping an opening parenthesis with its operand and closing marks with it.
+  const n=words.length,score=new Array<number>(n+1).fill(Infinity),next:number[]=[]
+  score[n]=0
+  for(let i=n-1;i>=0;i--){
+    let used=0
+    for(let j=i;j<n;j++){
+      used+=widths[j]+(j>i?gap:0)
+      if(used>usable&&j>i)break
+      const poorBreak=words[j].text==='('||[')', ';'].includes(words[j+1]?.text)
+      const cost=(usable-used)**2+score[j+1]+(poorBreak?usable**2:0)
+      if(cost<score[i]){score[i]=cost;next[i]=j+1}
+    }
+  }
+  const boxes:Box[]=[]
+  let y=0
+  for(let i=0;i<n;i=next[i]){
+    const line=arrange(widths.slice(i,next[i]),usable,gap,34)
+    boxes.push(...line.boxes.map(b=>({...b,y:b.y+y})))
+    y+=line.height
+  }
+  return {boxes,height:y,wrapped:true}
 }
 
 function lexicalLine(words:Word[],width:number) {
-  const gap=width<480?3:6, usable=width-8
+  const gap=width<480?3:6, usable=width-16
   const lengths=words.map(w=>Math.max(41,w.text.length*10+9))
   const slack=usable-lengths.reduce((sum,n)=>sum+n,0)-(words.length-1)*gap
   if(slack>=0){
@@ -334,7 +354,19 @@ function lexicalLine(words:Word[],width:number) {
   const fit=Math.max(1,Math.floor((usable+gap)/(Math.max(...lengths)+gap)))
   const columns=Math.ceil(words.length/Math.ceil(words.length/fit))
   const cell=Math.floor((usable+gap)/columns)-gap
-  return arrange(words.map(()=>cell),usable,gap,67)
+  return arrange(words.map(()=>cell),usable,gap,71)
+}
+
+// On small screens only the selected lexeme gets a leader. A wrapped
+// destination is reached through the side gutter, never through the text.
+function wrappedLeader(a:Point,b:Point,width:number) {
+  if(b.y===0)return path({x:a.x+4,y:1},{x:b.x+8,y:24})
+  const x=a.x+4, y=b.y+24, dest=b.x+8
+  const edge=x+dest<width?2:width-2
+  const dir=edge===2?1:-1
+  return 'M '+x+' 1 q 0 8 '+(-8*dir)+' 8 H '+(edge+6*dir)+
+    ' q '+(-6*dir)+' 0 '+(-6*dir)+' 6 V '+(y-12)+
+    ' q 0 6 '+(6*dir)+' 6 H '+(dest-6*dir)+' q '+(6*dir)+' 0 '+(6*dir)+' 6'
 }
 
 function Ribbon({words,selected,choose,width,compile,duration}:{
@@ -363,7 +395,7 @@ function Lexical({data,words,choose,selected,p}:{
   const inputs=sourceLine(words,width)
   const chips=lexicalLine(words,width)
   const routes=!chips.wrapped&&!inputs.wrapped
-  const rise=routes?56:18
+  const rise=routes?56:24
   const unit=duration/.62
   const integers=words.filter(w=>numeric(w.text))
   const active=words.find(w=>w.pos===selected)
@@ -374,25 +406,35 @@ function Lexical({data,words,choose,selected,p}:{
   }
   return <div className="cxp-lexical">
     <div className="cxp-lex-grid" style={{height:rise+chips.height}} role="group" aria-label="词素与类别" data-pan="" {...scrub}>
-      {routes&&<svg aria-hidden className="cxp-wires" width="100%" height={rise+4}>
+      <svg aria-hidden className="cxp-wires" width="100%" height={rise+chips.height}>
         {words.map(({pos},i)=>{
-          const from={x:inputs.boxes[i].x+4,y:1},to={x:chips.boxes[i].x+4,y:rise}
+          const a=inputs.boxes[i],b=chips.boxes[i]
+          const from={x:a.x+4,y:1},to={x:b.x+8,y:rise+b.y}
+          if(!routes){
+            if(pos!==selected)return null
+            return <g key={pos}>
+              {a.y===inputs.height-34&&<motion.path className="cxp-wire is-lit"
+                d={wrappedLeader(a,b,width)} initial={reduced?false:{pathLength:0}} animate={{pathLength:1}}
+                transition={{duration:duration*.72,ease}}/>}
+              <path className="cxp-tick is-lit" d={'M '+(to.x-5)+' '+to.y+' h 10'}/>
+            </g>
+          }
           return <g key={pos}>
             <Wire from={from} to={to} hot={pos===selected} duration={duration} pulse={String(selected)}/>
             <path className={'cxp-tick'+(pos===selected?' is-lit':'')} d={'M '+(to.x-4)+' '+rise+' h 8'}/>
           </g>
         })}
-      </svg>}
+      </svg>
       {words.map(({text,pos,name,tone},i)=>{
         const a=inputs.boxes[i], b=chips.boxes[i], delay=i*unit*Math.min(.039,.42/words.length)
         const shared=tone==='name'&&text===active?.text
         return <motion.button key={pos} type="button" data-pick={pos}
           className={'cxp-lexeme'+(pos===selected?' is-tracked':shared?' is-related':'')}
           layoutId={reduced?undefined:keyOf(pos)} layout={!reduced&&'position'} data-tone={tone}
-          style={center({...b,x:b.x+4,y:b.y+rise})}
+          style={center({...b,x:b.x+8,y:b.y+rise})}
           title={columns(words[i])+' · '+name} aria-pressed={pos===selected} onClick={()=>choose(pos)}>
           <b>{Array.from(text).map((char,j)=><motion.span key={j}
-            initial={reduced?false:{x:a.x-b.x,y:a.y-b.y-inputs.height-rise,opacity:.12}}
+            initial={reduced?false:{x:a.x-b.x-4,y:a.y-b.y-inputs.height-rise,opacity:.12}}
             animate={{x:0,y:0,opacity:1}} transition={{duration:.51*unit,delay:delay+j*.022*unit,ease}}>{char}</motion.span>)}</b>
           <motion.small initial={reduced?false:{y:-5,opacity:0}} animate={{y:0,opacity:1}}
             transition={{duration:.22*unit,delay:delay+.28*unit}}>{name}</motion.small>

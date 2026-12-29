@@ -18,6 +18,18 @@
 .d9-split {display:grid;align-items:center;justify-content:center;gap:14px 22px}
 .d9-map,.d9-side,.d9-constants,.d9-numbering {min-width:0;display:flex;flex-direction:column;align-items:center}
 .d9-side {justify-self:center;width:min(100%,455px);padding:var(--d9-padding);border:solid var(--d9-rule);border-width:var(--d9-divider)}
+.d9-inspector {min-width:0;width:min(100%,455px);justify-self:center;border-top:1px solid var(--d9-rule)}
+.d9-inspector>button {
+  width:100%;min-height:44px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;
+  text-align:left;font-size:13px;color:var(--body);font-weight:560;padding:4px 2px;
+}
+.d9-inspector>button code {color:var(--blue);text-align:right;overflow-wrap:anywhere;white-space:normal}
+.d9-inspector>button svg {transition:transform .24s ease}
+.d9-inspector>button[aria-expanded=true] svg {transform:rotate(180deg)}
+.d9-drawer {display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s cubic-bezier(.22,.7,.25,1)}
+.d9-drawer[aria-hidden=true] {grid-template-rows:0fr}
+.d9-drawer>div {min-height:0;overflow:hidden}
+.d9-drawer .d9-side {padding:4px;border:none}
 .d9-head,.d9-head>span,.d9-info,.d9-hint,.d9-legend,.d9-delta,.d9-algebra {
   display:flex;align-items:center;justify-content:center;gap:7px
 }

@@ -1,5 +1,5 @@
 import {
-  createContext, useContext, useId, useLayoutEffect, useRef, useState,
+  createContext, useContext, useId, useState,
   type CSSProperties, type ReactNode, type FocusEvent, type PointerEvent,
 } from 'react'
 import { LayoutGroup, motion, MotionConfig } from 'motion/react'
@@ -8,6 +8,7 @@ import type { Figure, Node } from '@/lab/model'
 import type { NumberedGraph, TypedGraph } from '@/lab/middle/intermediate'
 import type { PatchSnapshot, PatchTable } from '@/lab/middle/control'
 import type { VisualProps } from './types'
+import {useBoardWidth} from './useBoardWidth'
 import './Translation.css'
 
 type Graph = Extract<Figure,{kind:'graph'}>
@@ -178,10 +179,17 @@ function lexicalTape(fig:Graph,width:number) {
     if(children.length)visit(children.at(-1)!)
   }
   visit(fig.nodes.at(-1)!)
+  const symbols=fig.caption?.match(/&&|\|\||\d+|[^\s]/g)??[]
+  const brackets=symbols.filter(s=>s==='('||s===')').length
+  const wide=symbols.filter(s=>s.length>1).length
+  const single=symbols.length-brackets-wide
+  // Widen single-glyph buttons using the free space while keeping one row
+  // and the same centres for both the buttons and their token flights.
+  const cell=single?Math.max(25,Math.min(34,Math.floor((width-4-brackets*13-wide*32)/single))):0
   let i=0,cursor=0
-  const tape=(fig.caption?.match(/&&|\|\||\d+|[^\s]/g)??[]).map(symbol=>{
+  const tape=symbols.map(symbol=>{
     const node=symbol==='('||symbol===')'?undefined:order[i++]
-    const size=!node?13:symbol.length>1?32:25
+    const size=!node?13:symbol.length>1?32:cell
     const x=cursor+size/2
     cursor+=size
     return {symbol,node,x,size}
@@ -482,7 +490,11 @@ function Inherited({fig}:{fig:Trace}) {
     {step:record(i),path:bend(point(i),px(point(i).x,point(i,true).y+10)),token:type,linked:current===name},
   ])
   return <>
-    <TopLine>{fig.caption}</TopLine>
+    <TopLine>
+      <span className="trn-productions">
+        {fig.caption?.split(/\s{2,}/).map(rule=><span key={rule}>{rule}</span>)}
+      </span>
+    </TopLine>
     <div className="trn-stream">
       <span>输入</span>
       {input.cells.map((token,i)=>{
@@ -579,7 +591,7 @@ function Backpatch({patch}:{patch:PatchSnapshot}) {
   const codeW=Math.min(235,Math.round(boardW*.687))
   const final=patchData(frames.at(-1)?.fig)??patch
   const maxRows=final.tests.length*2+2
-  const lineH=maxRows>10?27:maxRows>8?29:32
+  const lineH=32
   const height=Math.max(156,maxRows*lineH+16), offset=(height-lineH*maxRows)/2
   const point=(line:number)=>px(codeW-3,offset+lineH*(line-.5))
   const target=snap.action==='patch'||snap.action==='exit'?recent[snap.focus[0]-1]?.target:undefined
@@ -921,22 +933,12 @@ function Illustration() {
 }
 
 export default function Translation(props:VisualProps) {
-  const box=useRef<HTMLDivElement>(null)
-  const [w,setW]=useState(700)
-  useLayoutEffect(()=>{
-    const node=box.current
-    if(!node)return
-    const measure=()=>setW(Math.max(1,node.clientWidth))
-    measure()
-    const watcher=new ResizeObserver(measure)
-    watcher.observe(node)
-    return ()=>watcher.disconnect()
-  },[])
-  return <div className="trn" ref={box} data-reduced={props.reduced||undefined}
+  const {ref,width:w}=useBoardWidth(700)
+  return <div className="trn" ref={ref} data-reduced={props.reduced||undefined}
     style={{'--trn-time':(.26/props.speed)+'s'} as CSSProperties}>
     <View.Provider value={{...props,w}}>
       <MotionConfig reducedMotion={props.reduced?'always':'never'}>
-        <Illustration key={props.id+JSON.stringify(props.values)}/>
+        {w>0&&<Illustration key={props.id+JSON.stringify(props.values)}/>}
       </MotionConfig>
     </View.Provider>
   </div>

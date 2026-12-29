@@ -45,8 +45,10 @@
 .dgx-board button:disabled { opacity: .42 }
 .dgx-board button:enabled:hover { color: var(--blue) }
 .dgx-board button.dgx-term {
-  min-height: 0;
-  display: inline;
+  min-width: 28px;
+  min-height: 36px;
+  display: inline-flex;
+  vertical-align: middle;
   line-height: inherit;
   font-size: inherit;
   font-family: var(--mono);
@@ -222,6 +224,7 @@
 @container dgx (max-width: 460px) {
   .dgx-header { gap: 5px 9px; flex-wrap: wrap }
   .dgx-caption { font-size: .875rem; flex: 1 1 180px }
+  .player[data-section="8.5"] .dgx-caption { flex-basis:max-content; max-width:100%; overflow-wrap:anywhere }
   .dgx-footer { font-size: .875rem }
   .dgx-tape span { min-width: 23px; padding: 7px 4px }
   .dgx-zoom button { min-height: 32px; min-width: 32px }

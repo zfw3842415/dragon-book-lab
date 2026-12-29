@@ -41,6 +41,10 @@
   justify-content:space-between;color:var(--ink)
 }
 .trn .trn-top>code{font-size:clamp(.9rem,2.1cqw,1.035rem);font-weight:550}
+.trn .trn-productions{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:4px clamp(12px,5cqw,48px)
+}
+.trn .trn-productions>span{white-space:nowrap}
 .trn .trn-key,.trn .trn-label,.trn .trn-dimkey,.trn .trn-side-label,.trn .trn-stream>span,.trn .trn-inherit-meta,.trn .trn-type>span{
   font:500 .82rem/1.5 var(--ui);color:var(--sub);white-space:pre-wrap
 }
@@ -151,6 +155,7 @@
   font:550 .92rem/1.3 var(--mono);white-space:nowrap;min-width:24px;padding:5px 6px;
   color:var(--ink);border-bottom:2px solid transparent
 }
+.trn .trn-stream>button{min-width:32px;min-height:36px}
 .trn .trn-stream>button[data-used]{color:var(--sub)}
 .trn .trn-stream>button[data-hot]{color:var(--blue);border-color:currentColor}
 .trn .trn-parent,.trn .trn-list,.trn .trn-entry{
@@ -160,6 +165,7 @@
 .trn .trn-parent[data-hot],.trn .trn-parent[data-related]{color:var(--blue)}
 .trn .trn-action{
   position:absolute;z-index:2;translate:-50% -50%;color:var(--blue);padding:2px 5px;
+  min-width:36px;min-height:36px;border-radius:8px;
   font:625 .875rem var(--mono);background:var(--trn-base)
 }
 .trn .trn-parent code,.trn .trn-list code,.trn .trn-entry span{font:545 .875rem/1.4 var(--mono)}
@@ -288,15 +294,16 @@
   .trn .trn-top>code,.trn .trn-key{text-align:center}
   .trn .trn-outcome{justify-content:center;row-gap:4px}
   .trn .trn-stream{gap:2px}
-  .trn .trn-stream>button,.trn .trn-stack>code{font-size:.84rem;padding:5px 4px;min-width:18px}
+  .trn .trn-stream>button,.trn .trn-stack>code{font-size:.84rem;padding:5px 4px}
+  .trn .trn-stack>code{min-width:18px}
 }
 @container trn (max-width:557px){
   .trn .trn-patch{flex-direction:column;gap:7px}
   .trn .trn-chains{flex-direction:row;align-items:stretch;gap:11px;width:100%}
   .trn .trn-chain{gap:3px}
   .trn .trn-chain>div:first-child{font-size:.82rem}
-  .trn .trn-members{min-height:25px;gap:4px}
-  .trn .trn-members>button{min-width:28px;min-height:25px;font-size:.83rem}
+  .trn .trn-members{min-height:36px;gap:4px}
+  .trn .trn-members>button{min-width:32px;min-height:36px;font-size:.83rem}
 }
 @container trn (max-width:430px){
   .trn .trn-op{font-size:.875rem;grid-template-columns:var(--trn-gutter) 1fr 32px}
@@ -316,7 +323,7 @@
   .trn .trn-chain>div:first-child code{display:none}
   .trn .trn-attr{font-size:.8rem}
   .trn .trn-list,.trn .trn-entry{min-width:46px}
-  .trn .trn-stream>button{min-width:16px;padding-inline:3px}
+  .trn .trn-stream>button{min-width:28px}
   .trn .trn-fields .trn-record{font-size:.755rem;letter-spacing:-.02em}
   .trn .trn-fields .trn-record[data-head]{letter-spacing:normal}
 }

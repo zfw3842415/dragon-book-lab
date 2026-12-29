@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, 
 import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, X } from 'lucide-react'
 import type { VisualProps } from './types'
+import {useBoardWidth} from './useBoardWidth'
 import {
   graphLayouts, layoutGraph, noteLines, route, traversal,
   type Drawing, type GraphFigure, type PlacedEdge, type PlacedNode, type Point, type Traversal
@@ -49,7 +50,7 @@ function pathBetween(d:Drawing,a:string,b:string,plain:boolean):Trail|undefined 
 }
 
 type Probe = {
-  focus?:string; end?:string; trail?:Trail
+  focus?:string; end?:string; pinned?:string; trail?:Trail
   preview:(id?:string)=>void
   choose:(n:PlacedNode)=>void
 }
@@ -97,9 +98,9 @@ function Cable({edge,previous,prefix,probe,plain,signal,pace}:CableProps) {
   const state=edgeState(edge,probe,plain)
   const path=route(edge.curve), old=previous?route(previous.curve):path
   const fresh=!pace.reduced && !previous
-  const growth=useMemo(()=>[.001,.2,.4,.6,.8,1].map(t=>route(edge.curve,t)),[edge])
-  const wire={initial:{d:fresh?growth[0]:old},animate:{d:fresh?growth:path},
-    exit:{d:growth[0]},transition:tween(pace,fresh?.37:.41)}
+  // Keep the marker attached to the target. Only the overlaid pulse travels
+  // along a new edge. Existing edges follow their nodes when the graph moves.
+  const wire={initial:{d:pace.reduced?path:old},animate:{d:path},transition:tween(pace,.41)}
   const step=probe.trail?.edges.indexOf(edge)??-1
   const duration=Math.min(.34,.72/(probe.trail?.edges.length||1))
   const time=step>=0?{delay:step*duration*.94,duration}:signal
@@ -262,7 +263,8 @@ function LinkedText({text,id,drawing,prior,probe}:{text:string;id:string;drawing
     if(!n) return word
     const node=n
     const on=probe.focus?node.id===probe.focus||node.id===probe.end:node.active
-    return <button key={i} type="button" className={'dgx-term'+(on?' is-on':'')} {...hover(probe,node)}
+    return <button key={i} type="button" aria-pressed={node.id===probe.pinned}
+      className={'dgx-term'+(on?' is-on':'')} {...hover(probe,node)}
       title={'追踪 '+node.label+(node.note?' · '+node.note:'')} onClick={()=>probe.choose(node)}>{word}</button>
   })}</>
 }
@@ -374,7 +376,7 @@ function Board(props:Props&{width:number}) {
     if(zoom>1) locate(n)
   }
   const choose=(n:PlacedNode)=>n.id===focus?inspect(undefined):pick(n)
-  const probe:Probe={focus:start,end:preview,trail,preview:setPreview,choose}
+  const probe:Probe={focus:start,end:preview,pinned:focus,trail,preview:setPreview,choose}
   const dim=(n:PlacedNode)=>!!start && start!==n.id && preview!==n.id && !near.has(n.id)
   const origin=(n:PlacedNode)=>{
     const link=drawing.edges.find(e=>e.from===n.id||e.to===n.id)
@@ -392,13 +394,16 @@ function Board(props:Props&{width:number}) {
       return n?[{label,n}]:[]
     }):[]
   const linked=(text:string)=><LinkedText text={text} id={id} drawing={drawing} prior={prior} probe={probe}/>
+  // Give each procedure one large target. Keep the full prose for any
+  // description that isn't a single, uninterrupted sequence of calls.
+  const calls=id==='7.3'&&fig.caption?.match(/^(\w+) 调用 (\w+)，\2 调用 (\w+)，\3 调用 (\w+)$/)
   const close=()=>{inspect(undefined);setPreview(undefined)}
   return <div className={'dgx-board'+(reduced?' is-still':'')+(start?' is-probing':'')}
     style={{'--dgx-transition':Math.min(.2,.18/speed)+'s'} as CSSProperties}
     onKeyDown={e=>{if(e.key==='Escape'&&selected){e.preventDefault();e.stopPropagation();close()}}}>
     <div className="dgx-header">
       {fig.caption&&<div className="dgx-caption">
-        {linked(fig.caption)}
+        {linked(calls?'调用链 '+calls.slice(1).join('→'):fig.caption)}
         {isDisplay&&<span className="dgx-legend">{linked('本例中，P 位于第 0 层。')}</span>}
       </div>}
       <div className="dgx-zoom" role="group" aria-label="图形缩放">
@@ -449,18 +454,8 @@ function Board(props:Props&{width:number}) {
 }
 
 export default function Graph(props:Props) {
-  const container=useRef<HTMLDivElement>(null)
-  const [width,measure]=useState(0)
-  useLayoutEffect(()=>{
-    const el=container.current
-    if(!el) return
-    const update=()=>measure(Math.floor(el.getBoundingClientRect().width))
-    update()
-    const observer=new ResizeObserver(update)
-    observer.observe(el)
-    return ()=>observer.disconnect()
-  },[])
-  return <div ref={container} className="dgx-root">
+  const {ref,width}=useBoardWidth(750)
+  return <div ref={ref} className="dgx-root">
     {width>0&&<Board {...props} width={width} key={props.id+JSON.stringify(props.values)}/>}
   </div>
 }

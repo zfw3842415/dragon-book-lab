@@ -1,9 +1,10 @@
-import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { Fragment, useId, useLayoutEffect, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import type { OptimizationView } from '@/lab/advanced/optimization'
 import type { Figure } from '@/lab/model'
 import type { VisualProps } from './types'
+import { useBoardWidth } from './useBoardWidth'
 import './Dataflow.css'
 
 type Study<K extends OptimizationView['id']> = Extract<OptimizationView, {id:K}>
@@ -41,16 +42,7 @@ export default function Dataflow(p:VisualProps) {
 }
 
 function Surface({p,d}:{p:VisualProps;d:OptimizationView}) {
-  const ref=useRef<HTMLDivElement>(null)
-  const [w,setWidth]=useState(0)
-  useLayoutEffect(()=>{
-    const node=ref.current!
-    const measure=()=>{if(node.clientWidth)setWidth(node.clientWidth)}
-    measure()
-    const observer=new ResizeObserver(measure)
-    observer.observe(node)
-    return ()=>observer.disconnect()
-  },[])
+  const {ref,width:w}=useBoardWidth(760)
   const t=p.reduced?0:1/clamp(p.speed||1,.5,3)
   const opts={p,w,t}
   function illustration(){
@@ -117,6 +109,25 @@ function Hint({children}:{children:ReactNode}){
 }
 function Info({children}:{children:ReactNode}){
   return <div className="d9-info">{children}</div>
+}
+// Keep the current result next to its graph on phones. The table stays
+// mounted, so closing the derivation preserves any pinned fact.
+function Inspector({w,p,label,result,className='',children}:{
+  w:number;p:VisualProps;label:string;result:string;className?:string;children:ReactNode
+}){
+  const [open,toggle]=useState(false)
+  const id=useId()
+  const table=<div className={'d9-side '+className}>{children}</div>
+  if(w>=550)return table
+  return <div className="d9-inspector">
+    <button type="button" aria-expanded={open} aria-controls={id} onClick={()=>{p.pause();toggle(!open)}}>
+      <span>{label}</span>
+      <motion.code key={result} initial={p.reduced?false:{y:-3,opacity:.48}} animate={{y:0,opacity:1}}
+        transition={{duration:p.reduced?0:.2}}>{result}</motion.code>
+      <ChevronDown size={16} aria-hidden/>
+    </button>
+    <div className="d9-drawer" id={id} inert={!open} aria-hidden={!open}><div>{table}</div></div>
+  </div>
 }
 function split(w:number,min:number,inspector:number) {
   const side=w>=min
@@ -272,7 +283,7 @@ function Transfers({d,p,t,w}:Draw<'9.2'>) {
       </Plot>
       <Hint>{trace?explanation(trace):'点选基本块或事实列，追踪传递过程'}</Hint>
     </div>
-    <div className="d9-side">
+    <Inspector w={w} p={p} label={preview?'试算传递表':'传递表'} result={block.name+'.'+out+' = '+setOf(block.value)}>
       <Head aside={preview?'试算':stable?'已稳定':out+(changed?' 更新':' 不变')}>
         <code>{block.name} · {block.statement}</code>
       </Head>
@@ -294,7 +305,7 @@ function Transfers({d,p,t,w}:Draw<'9.2'>) {
       <div className="d9-delta"><code>{out}</code><code><FactSet values={was} trace={trace}/></code>
         <ArrowRight size={15}/><code><FactSet values={block.value} trace={trace}/></code></div>
       <Info><code>{footer(p)}</code></Info>
-    </div>
+    </Inspector>
   </div>
 }
 
@@ -358,7 +369,7 @@ function Lattice({d,p,t,w}:Draw<'9.3'>) {
       </Plot>
       <Hint>点选格元素，与当前集合试算</Hint>
     </div>
-    <div className="d9-side d9-paths">
+    <Inspector w={w} p={p} className="d9-paths" label="沿路径交汇" result={other?prior+' '+op+' '+other+' = '+result:result}>
       <Head aside={pick?'试算':`${Math.min(paths.length,p.index)} / ${paths.length}`}>沿路径交汇</Head>
       <div className="d9-path-list">
         <div><span>路径</span><span>输入</span><span>累计</span></div>
@@ -379,7 +390,7 @@ function Lattice({d,p,t,w}:Draw<'9.3'>) {
       <Info>{pick?`当前集合仍为 ${acc} · 再点 ${pick} 退出试算`:other?
         (prior===result?'本次交汇没有改变集合':`${must?'去掉':'加入'} ${asFact(must?prior:result).filter(x=>!(must?result:prior).includes(x)).join('、')}`):
         p.index?footer(p):must?'全集与任意集合取交集，保留该集合':'空集与任意集合取并集，保留该集合'}</Info>
-    </div>
+    </Inspector>
   </div>
 }
 
@@ -553,7 +564,7 @@ function Placement({d,p,t,w}:Draw<'9.5'>) {
       </Plot>
       <Hint>点选路径，核对加法次数</Hint>
     </div>
-    <div className="d9-side">
+    <Inspector w={w} p={p} label="路径代价" result={phase===3?old+' → '+cost+' 次加法':old+' 次加法'}>
       <Head aside="每次计算 a+b 计 1 次">{phase===3?'路径代价':'原程序代价'}</Head>
       <div className="d9-costs">
         {routes.map(r=><button type="button" key={r.id} aria-pressed={pick===r.id} onClick={()=>choose(r.id)}
@@ -567,7 +578,7 @@ function Placement({d,p,t,w}:Draw<'9.5'>) {
       </div>)}
       <Info>{route?`${route.path} ${phase===3?'优化后':'原来'}每次做 ${phase===3?route.now:route.then} 次加法`:
         phase===3?`${footer(p)} · 节省 ${old-cost} 次`:footer(p)}</Info>
-    </div>
+    </Inspector>
   </div>
 }
 
@@ -615,7 +626,7 @@ function Dominance({d,p,t,w}:Draw<'9.6'>) {
       </Plot>
       <Info><code>{pick?`Dom(${selected}) = ${setOf(dom)}`:footer(p)}</code></Info>
     </div>
-    <div className="d9-side">
+    <Inspector w={w} p={p} label="支配集合" result={'Dom('+selected+') = '+setOf(dom)}>
       <Head aside={`${selected} 的前驱 ${setOf(pred(selected))}`}>支配集合</Head>
       <div className="d9-dom-grid">
         {names.map((n,i)=><button key={n} type="button" aria-pressed={selected===n} title={`${n} 的直接前驱为 ${setOf(pred(n))}`}
@@ -632,7 +643,7 @@ function Dominance({d,p,t,w}:Draw<'9.6'>) {
       </div>
       <Info>{!pick&&back?`自然循环 ${setOf(names.filter(n=>members.includes(n)))}`:
         phase==='irreducible'&&!pick?'两条入口都可绕过对方':`${dom.join('、')} 支配 ${selected}`}</Info>
-    </div>
+    </Inspector>
   </div>
 }
 
@@ -686,7 +697,7 @@ function Region({d,p,w,t}:Draw<'9.7'>){
       </Plot>
       <Hint>点选写操作，查看此前的区域摘要</Hint>
     </div>
-    <div className="d9-side">
+    <Inspector w={w} p={p} label="区域摘要" result={(exit?'出口 ':'F(入口) ')+setOf(exit?exit.next:latest)}>
       <Head aside={exit?.stop?'已稳定':undefined}>{exit?caption(p):count?'F(S) = GEN ∪ (S − KILL)':'F(S) = S'}</Head>
       <div className="d9-summary">
         {summary.map(([label,values])=><div key={label} data-row={label}>
@@ -697,7 +708,7 @@ function Region({d,p,w,t}:Draw<'9.7'>){
         </div>)}
       </div>
       <Info>{footer(p)||caption(p)}</Info>
-    </div>
+    </Inspector>
   </div>
 }
 
@@ -770,7 +781,7 @@ function Affine({d,p,t,w}:Draw<'9.8'>){
       </div>
       <div className="d9-legend"><span>直接代入</span><span>递推累加</span><span>沿横轴拖动查看迭代</span></div>
     </div>
-    <div className="d9-side d9-formulas">
+    <Inspector w={w} p={p} className="d9-formulas" label="递推推导" result={'i = '+i+' · t = '+current}>
       <Head aside={k>=0?`k = ${k}`:'推导'}><code>{formula}</code></Head>
       <div>
         <span>参考变量</span>
@@ -787,7 +798,7 @@ function Affine({d,p,t,w}:Draw<'9.8'>){
       </div>
       <Info><code>{k===-2?'i(k) = '+init+' '+signed(stride)+' × k':
         k===-1?`t′ = ${a} × (i ${signed(stride)}) ${signed(b)} = t ${signed(delta)}`:footer(p)}</code></Info>
-    </div>
+    </Inspector>
   </div>
 }
 

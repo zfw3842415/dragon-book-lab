@@ -38,6 +38,33 @@ function Help({close}:{close:()=>void}){
   </Pane>
 }
 
+// The header can open a modal between instructions. Stop at the instruction
+// already displayed, even if focus has not yet moved into the portal.
+export function scheduleInstruction(delay:number,advance:()=>void,pause:()=>void,
+  page:EventTarget&{hidden:boolean;querySelector:(selector:string)=>unknown}=document){
+  let timer:ReturnType<typeof setTimeout>|undefined
+  const clean=()=>{
+    clearTimeout(timer)
+    page.removeEventListener('visibilitychange',blocked)
+    page.removeEventListener('focusin',blocked)
+  }
+  function blocked(){
+    if(!page.hidden&&!page.querySelector('[role="dialog"]'))return false
+    clean()
+    pause()
+    return true
+  }
+  if(blocked())return
+  page.addEventListener('visibilitychange',blocked)
+  page.addEventListener('focusin',blocked)
+  timer=setTimeout(()=>{
+    if(blocked())return
+    clean()
+    advance()
+  },delay)
+  return clean
+}
+
 export default function Workbench({book}:{book:Book}){
   const first=sampleOf(book.route.id)
   const [sample,choose]=useState(first)
@@ -111,14 +138,11 @@ export default function Workbench({book}:{book:Book}){
   }
   useEffect(()=>{
     if(!playing||!events)return
-    const stop=()=>{if(document.hidden)play(false)}
-    document.addEventListener('visibilitychange',stop)
-    const timer=setTimeout(()=>{
+    return scheduleInstruction(720/speed,()=>{
       const next=index+1
       seek(next)
       if(next>=count||breaks.has(events[index]?.pc))play(false)
-    },720/speed)
-    return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',stop)}
+    },()=>play(false))
   },[playing,index,events,breaks,speed,count])
   useEffect(()=>{
     const box=watch.current,item=box?.querySelector<HTMLElement>('.wb-written')

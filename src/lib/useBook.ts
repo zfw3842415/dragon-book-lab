@@ -4,7 +4,7 @@ import {sections, getSection} from '@/course'
 import {createRecordStore,entry,fields,membership,mergeImport,normalizeRecord,storeName,validAnswer,visit,type RecordBook} from './record'
 export type {RecordBook} from './record'
 export type Area='learn'|'labs'|'practice'|'library'
-export type LocationState={area:Area; id:string; anchor:string}
+export type LocationState={area:Area; id:string; anchor:string; tabChange?:boolean}
 const valid=new Set(sections.map(s=>s.id))
 function parseRoute(last:string):LocationState{
   const [area,id,anchor]=location.hash.replace(/^#\/?/,'').split('/')
@@ -25,6 +25,13 @@ export function useBook(){
   }))
   const {data,blocked}=useSyncExternalStore(record.subscribe,record.getSnapshot)
   const [route,setRoute]=useState(()=>parseRoute(data.last))
+  // Inline tabs share the lesson URL without adding history entries or moving focus.
+  const selectTab=(anchor:string)=>{
+    if(route.area!=='learn'||route.anchor===anchor)return
+    try{history.replaceState(history.state,'','#/learn/'+route.id+'/'+anchor)}
+    catch{/* Restricted offline viewers can still switch tabs. */}
+    setRoute({...route,anchor,tabChange:true})
+  }
   const first=useRef(true)
   const [media,setMedia]=useState(()=>({dark:matchMedia('(prefers-color-scheme: dark)').matches,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}))
   const dark=data.theme==='dark'||data.theme==='system'&&media.dark
@@ -66,6 +73,7 @@ export function useBook(){
     }
   },[record])
   useEffect(()=>{
+    if(route.tabChange)return
     if(route.area==='learn')record.edit(visit(route.id),'visit:'+route.id)
     const title=route.area==='learn'?getSection(route.id).title:({labs:'交互实验室',practice:'练习',library:'学习记录'} as const)[route.area]
     document.title=title+' · 编译原理'
@@ -110,6 +118,6 @@ export function useBook(){
     record.edit(current=>mergeImport(current,imported))
     toast.success('学习记录已合并',{description:'同一节已有的本地笔记和答题记录会保留。'})
   }
-  return {data,route,dark,reduced,blocked,update,bookmark,complete,note,mark,answer,download,restore}
+  return {data,route,selectTab,dark,reduced,blocked,update,bookmark,complete,note,mark,answer,download,restore}
 }
 export type Book=ReturnType<typeof useBook>

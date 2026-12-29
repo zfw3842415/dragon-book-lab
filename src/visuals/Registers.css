@@ -125,7 +125,17 @@ button.rg-line:hover, .rg-tape button:hover { background: var(--rg-quiet); color
 .rg-asm { font: 510 .9rem/1.6 var(--mono); white-space: pre-wrap; letter-spacing: -.022em }
 .rg-line .rg-asm { white-space: pre }
 .rg-asm b { display: inline-block; min-width: 3.35ch; font-weight: 560 }
-.rg-asm > button { display: inline; color: inherit; font: inherit; letter-spacing: inherit }
+.rg-asm > button { color: inherit; font: inherit; letter-spacing: inherit }
+/* Preserve operand positions when a line becomes the active instruction. */
+.rg-line .rg-asm > [data-place] {
+  display: inline-block;
+  vertical-align: middle;
+  min-width: 28px;
+  line-height: 32px;
+  margin-inline: -.35ch;
+  text-align: center;
+}
+.rg-asm > button { text-decoration: underline dotted var(--rg-wire); text-underline-offset: 4px }
 .rg-asm .rg-symbol, .rg-asm > button:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px }
 .rg-asm button:focus-visible { outline-offset: 2px }
 

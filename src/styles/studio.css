@@ -199,8 +199,6 @@
 .transport .play:active{transform:scale(.96)}
 .transport .play:hover{transform:scale(1.055)}
 .studio-stage .transport .play{background:linear-gradient(163deg,white 3%,#e2edff 95%);color:#081936;box-shadow:inset 0 0 0 1px #fff9,inset 0 -1px 1px #57647f,0 1px 12px #7cb7ff26}
-.play-sheen{position:absolute;inset:-60% 0;transform:translateX(-120%) rotate(29deg);background:linear-gradient(90deg,transparent,#fff3,transparent);z-index:-1}
-.transport .play:hover .play-sheen{transform:translateX(120%) rotate(29deg);transition:transform .68s var(--ease-out)}
 .studio-stage .track{background:#ecf4ff30}
 .studio-stage .track>span{background:linear-gradient(90deg,#327fff,#6cbeff);box-shadow:0 0 10px #238cff48}
 .studio-stage .track>i{background:#78869c;border-color:#162238}

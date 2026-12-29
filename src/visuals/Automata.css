@@ -46,8 +46,8 @@
 /* Read the expression as one line of type. The underline spans the subterm. */
 .rxv .rxv-syntax{display:flex;flex-wrap:wrap;align-items:center;color:var(--body)}
 .rxv .rxv-syntax>*{
-  font:530 1.14rem/1 var(--mono);display:grid;place-items:center;width:clamp(24px,2.8cqw,26px);
-  height:35px;position:relative;border-bottom:1px solid var(--rxv-rule-line)
+  font:530 1.14rem/1 var(--mono);display:grid;place-items:center;width:clamp(28px,3.5cqw,32px);
+  height:36px;position:relative;border-bottom:1px solid var(--rxv-rule-line)
 }
 .rxv .rxv-syntax .rxv-branch,.rxv .rxv-syntax .rxv-now{border-color:var(--blue);color:var(--blue)}
 .rxv .rxv-syntax .rxv-now{font-weight:730}
@@ -118,7 +118,7 @@
 .rxv .rxv-numbers>span>span{color:var(--sub);font-weight:420}
 .rxv .rxv-numbers>.rxv-hit{color:var(--blue);font-weight:650}
 .rxv .rxv-numbers>.rxv-final{color:var(--green);font-weight:670}
-.rxv .rxv-numbers button{padding:2px 4px;min-width:21px;min-height:29px;color:inherit}
+.rxv .rxv-numbers button{padding:2px 4px;min-width:28px;min-height:36px;color:inherit}
 .rxv .rxv-numbers .rxv-pointed button{background:var(--rxv-wash);text-decoration:underline;text-underline-offset:4px;color:var(--blue)}
 .rxv .rxv-disk{
   flex:none;display:inline-grid;place-items:center;position:relative;border:1.3px solid var(--rxv-edge);
@@ -345,6 +345,10 @@
   .rxv .rxv-toggle{font-size:.8rem}
   .rxv .rxv-read{gap:5px 10px}
   .rxv .rxv-tape-pan{order:3;flex-basis:100%}
+  /* A seven-state closure fits alongside the arrow without shrinking its buttons. */
+  .rxv .rxv-equation .rxv-term{column-gap:4px}
+  .rxv .rxv-equation .rxv-link{padding-inline:4px}
+  .rxv .rxv-equation .rxv-numbers{column-gap:0}
   .rxv .rxv-samples{grid-template-columns:minmax(0,1fr);gap:4px}
   .rxv .rxv-proof{min-height:88px;flex-flow:row wrap;gap:8px 12px}
   .rxv .rxv-proof>span{flex-basis:100%}
@@ -352,7 +356,8 @@
   .rxv .rxv-assembly::after{content:'→';right:0;bottom:auto}
   .rxv .rxv-result{font-size:1.28rem;min-width:36px;padding:4px 8px}
   .rxv .rxv-bin{font-size:.81rem}
-  .rxv .rxv-syntax>*{height:33px;width:24px;font-size:1.04rem}
+  .rxv .rxv-syntax{flex-basis:100%;justify-content:center}
+  .rxv .rxv-syntax>*{font-size:1.04rem}
   .rxv .rxv-dock{gap:5px}
   .rxv .rxv-dock button{padding-inline:6px}
   .rxv .rxv-fan:not(.rxv-dfa) .rxv-lane{flex-wrap:wrap;justify-content:center;gap:4px 8px}

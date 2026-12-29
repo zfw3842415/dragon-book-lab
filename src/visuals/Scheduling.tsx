@@ -5,6 +5,7 @@ import {
   listSchedule, moduloPlan, motionPlan, pipelinePlan, priorityBlock, registerPlan, scheduling,
 } from '@/lab/advanced/scheduling'
 import type {VisualProps} from './types'
+import {useBoardWidth} from './useBoardWidth'
 import './Scheduling.css'
 
 type Stage = VisualProps & {width:number; duration:number; inspect:ReactNode; scrub:(on:boolean)=>void}
@@ -37,18 +38,10 @@ export default function Scheduling(p:VisualProps) {
 }
 
 function Board(p:VisualProps){
-  const root=useRef<HTMLDivElement>(null)
-  const [width,setWidth]=useState(760)
+  const {ref:root,width}=useBoardWidth(760)
   const [details,setDetails]=useState(false)
   const [dragging,scrub]=useState(false)
-  useLayoutEffect(()=>{
-    const el=root.current!
-    const measure=()=>setWidth(el.clientWidth||760)
-    measure()
-    const observer=new ResizeObserver(measure)
-    observer.observe(el)
-    return ()=>observer.disconnect()
-  },[])
+  if(!width)return <div className="sch-board" ref={root}/>
   const duration=p.reduced||dragging?0:.62/(p.speed||1)
   const inspect=p.fallback&&<button type="button" className="sch-inspect" aria-pressed={details}
     onClick={()=>{p.pause();scrub(false);setDetails(!details)}} title={details?'返回动态图':'查看本步的原始数据和说明'}>

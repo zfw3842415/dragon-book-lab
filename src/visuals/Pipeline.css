@@ -15,7 +15,7 @@
 }
 .cxp .cxp-footer{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-top:8px;color:var(--sub);font-size:.8125rem}
 .cxp-footer>span{overflow-wrap:anywhere;white-space:pre-wrap}
-.cxp-footer button{padding-block:5px;font-size:.78rem;flex:none;min-height:32px}
+.cxp-footer button{padding-block:5px;font-size:.8125rem;flex:none;min-height:36px}
 .cxp-footer button:is(:hover,:focus-visible,[aria-pressed=true]){color:var(--blue);text-decoration:underline;text-underline-offset:.27em}
 .cxp-wires,.cxp-relay{position:absolute;inset:0;overflow:visible;pointer-events:none;fill:none}
 .cxp-wire,.cxp-route,.cxp-alias,.cxp-tick,.cxp-relay-line{
@@ -67,7 +67,7 @@
 .cxp-symbols{gap:12px 24px;flex-wrap:wrap;margin:10px auto 0}
 .cxp-symbols>div{flex-wrap:wrap;gap:3px 13px}
 .cxp-symbols>div>span{color:var(--sub);font-size:.8125rem}
-.cxp-symbols button{font:550 .875rem/1.5 var(--mono);gap:6px;padding:4px 0;min-height:29px;color:var(--ink)}
+.cxp-symbols button{font:550 .875rem/1.5 var(--mono);gap:6px;padding:4px 0;min-width:32px;min-height:36px;color:var(--ink)}
 .cxp-symbols button b{font-size:.8rem;color:var(--sub);font-weight:470}
 .cxp-symbols button span{color:var(--quiet)}
 .cxp-symbols button:is(.is-tracked,:hover,:focus-visible),.cxp-symbols button:is(.is-tracked,:hover,:focus-visible) b{color:var(--blue)}
@@ -184,6 +184,7 @@
 .cxp-lane small{font-size:.766rem;font-weight:460;color:var(--sub)}
 .cxp-lane.is-small{align-items:flex-start}
 .cxp-lane.is-small>span{flex-direction:row;justify-content:space-between;align-items:center;width:100%;padding:5px 5px 0;font-size:.8125rem}
+.cxp-lane.is-small>span>*{position:relative;z-index:1;background:var(--paper);box-shadow:0 0 0 2px var(--paper)}
 .cxp-transfer button,.cxp-ghost,.cxp-socket,.cxp-vacant{height:34px;line-height:1.25;text-align:center;white-space:nowrap}
 .cxp-packet,.cxp-call,.cxp-ghost,.cxp-socket{font-size:1rem;font-weight:570;display:grid;place-items:center}
 .cxp-packet.in-input{color:var(--ink)}
@@ -204,14 +205,14 @@
 .cxp-route.is-preview{stroke-opacity:.45}
 @container cxp (max-width:589px){
   .cxp-phases{margin-bottom:12px}
-  .cxp-phases button{font-size:.8125rem}
+  .cxp-phases button{font-size:.8125rem;min-height:40px;align-items:center;padding:4px 0}
   .cxp-phases button span{display:none}
   .cxp-report{padding:4px 6px;gap:7px}
   .cxp-tracking{margin-top:9px}
   .cxp-pair{margin-top:7px}
   .cxp-source{font-size:1rem}
   .cxp-symbols{gap:4px 15px;margin-top:4px}
-  .cxp-symbols>div{gap:4px 9px}
+  .cxp-symbols>div{gap:4px 6px}
   .cxp-math{gap:9px;flex-direction:row;justify-content:center;flex-wrap:wrap}
   .cxp-math svg{rotate:-90deg}
   .cxp-math code{font-size:.94rem}

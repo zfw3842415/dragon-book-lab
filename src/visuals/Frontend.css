@@ -33,12 +33,12 @@
   font-size: .8rem;
 }
 .fea-top {
-  padding-bottom: 5px;
+  padding-bottom: 4px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--fea-rule);
 }
 .fea-top > b { font: 555 .84rem/1.4 var(--mono); color: var(--body); }
-.fea-top button { min-height: 26px; padding-inline: 4px; }
+.fea-top button { min-height: 36px; padding-inline: 8px; }
 .fea-top button:hover, .fea-top button[aria-pressed=true] { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
 .fea-inspect { display: flex; justify-content: center; min-width: 0; }
 .fea-pane-title { height: 29px; white-space: nowrap; }
