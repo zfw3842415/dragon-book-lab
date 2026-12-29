@@ -1,3 +1,4 @@
+import {ReadingMusic} from './ReadingMusic'
 import {CourseSwitcher} from './CourseSwitcher'
 import {ProjectLinks} from './Credits'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -34,6 +35,7 @@ export function Header({book,toggle,collapsed,search,settings}:{book:Book;toggle
     </div>
     <nav className="nav-tabs" aria-label="主导航">{tabs.map(([id,label,Icon])=><a key={id} href={'#/'+id+(id==='learn'?'/'+book.data.last:'')} aria-current={route.area===id?'page':undefined}>{route.area===id&&<motion.i className="nav-glass" layoutId="main-tab-lens" transition={book.reduced?{duration:0}:{type:'spring',stiffness:410,damping:36,mass:.95}}/>}<Icon size={18}/><span>{label}</span></a>)}</nav>
     <div className="header-actions">
+        <ReadingMusic/>
         <CourseSwitcher current="dragon-book-lab"/>
       <button className="search-launch" onClick={search} aria-label="搜索章节和知识点"><Search size={17}/><span>搜索知识点</span><kbd>{/Mac|iPhone|iPad/i.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd></button>
       <Tool label={dark?'切换到浅色':'切换到深色'} onClick={()=>update({theme:dark?'light':'dark'})}>{dark?<Sun/>:<Moon/>}</Tool>

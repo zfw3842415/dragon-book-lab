@@ -1,3 +1,4 @@
+import {embedMusic} from './music.mjs'
 import {mkdir,readFile,writeFile,copyFile} from 'node:fs/promises'
 import {resolve,dirname,relative,isAbsolute,extname,sep} from 'node:path'
 import {parseArgs} from 'node:util'
@@ -39,6 +40,7 @@ if(pdf){
 }
 if(!pdf&&html.includes('id="local-book"'))throw Error('公开下载版不能包含原书。')
 await mkdir(dirname(path),{recursive:true})
+html=embedMusic(html)
 await writeFile(path,html,'utf8')
 if(!pdf&&!out){
   await copyFile(resolve(root,'THIRD_PARTY_NOTICES.txt'),resolve(online,'THIRD_PARTY_NOTICES.txt'))
