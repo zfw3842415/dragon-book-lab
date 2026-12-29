@@ -188,6 +188,8 @@
 .cxp-transfer button,.cxp-ghost,.cxp-socket,.cxp-vacant{height:34px;line-height:1.25;text-align:center;white-space:nowrap}
 .cxp-packet,.cxp-call,.cxp-ghost,.cxp-socket{font-size:1rem;font-weight:570;display:grid;place-items:center}
 .cxp-packet.in-input{color:var(--ink)}
+.cxp-wrap-label{background:var(--paper);padding-inline:3px}
+.cxp-packet.is-next .cxp-wrap-label{background:transparent}
 .cxp-packet.in-input.is-next{color:var(--blue);font-weight:675;background:var(--cxp-highlight);box-shadow:inset 0 -2px var(--blue)}
 .cxp-packet.in-stack,.cxp-call{background:var(--cxp-cut);border-bottom:1px solid var(--cxp-rule);border-inline:1px solid var(--cxp-line);color:var(--body)}
 .cxp-packet.in-stack.is-top,.cxp-call.is-top{border-color:var(--cxp-muted);color:var(--ink);font-weight:660}

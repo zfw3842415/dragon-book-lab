@@ -62,15 +62,17 @@ function routing(width:number,view:Transfer,final:Transfer) {
   const {tokens,at,stacked,emitted,calls}=view
   const rail=width>=525
   const narrow=width<390
-  const left=rail?99:6
-  const usable=width-left-8
   const size=narrow?30:width<595?35:39
   const gap=narrow?5:width<595?6:9
   const cell=(t:string)=>Math.max(size,t.length*(narrow?8.55:9.65)+14)
   const inputWidths=[...tokens,'$'].map(cell)
   // In the infix exercise a scrollbar can move just the closing parenthesis
   // to another row. Spend spare space on gaps only after fitting the tokens.
-  const spare=usable-inputWidths.reduce((sum,w)=>sum+w,0)
+  const inputWidth=inputWidths.reduce((sum,w)=>sum+w,0)
+  const inset=!calls&&narrow?Math.min(6,Math.max(2,Math.floor((width-inputWidth)/2))):6
+  const left=rail?99:inset
+  const usable=width-left-(!calls&&narrow?inset:8)
+  const spare=usable-inputWidth
   const inputGap=!calls&&narrow&&spare>=0?Math.min(gap,Math.floor(spare/tokens.length)):gap
   const queue=arrange(inputWidths,usable,inputGap,44,'left')
   const output=arrange(final.emitted.map(pos=>cell(tokens[pos])),usable,gap,44,'left')
@@ -205,7 +207,7 @@ function Transfers({view,p}:{view:Transfer;p:Canvas}) {
         initial={false} animate={{...dest,width:q.w,opacity:gone?0:1,scale:gone?.55:1}}
         transition={{duration:duration*(gone?.52:1),ease,
           ...(pos===moved&&draw?{x:{duration,ease:[.53,0,.47,1] as const},y:{duration,ease:'linear' as const}}:{})}}>
-        {t}
+        {q.lane==='input'&&q.y>lanes[0].boxes[0].y?<span className="cxp-wrap-label">{t}</span>:t}
       </motion.button>
     })}
     {!terminal&&<motion.i aria-hidden className="cxp-head" initial={false} animate={{x:reading.x-4,y:reading.y-10}}/>}
