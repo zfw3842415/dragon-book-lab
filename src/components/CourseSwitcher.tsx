@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {ArrowUpRight, Binary, Boxes, Check, CodeXml, Cpu, Terminal} from 'lucide-react'
+import {ArrowLeft, ArrowUpRight, Binary, Boxes, Check, CodeXml, Cpu, Terminal} from 'lucide-react'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from './ui/dropdown-menu'
@@ -20,6 +20,17 @@ function destination(slug: string) {
     && courses.some(([id]) => location.pathname.startsWith('/' + id + '/'))
     ? location.origin : 'https://zfw3842415.github.io'
   return origin + '/' + slug + '/'
+}
+
+export function shelfUrl() {
+  return destination('cs-labs')
+}
+
+export function ShelfLink() {
+  return <a className="cs-shelf" href={shelfUrl()} aria-label="返回书架，计算机科学实验室" title="返回计算机科学实验室书架">
+    <ArrowLeft size={17} strokeWidth={1.8} aria-hidden="true"/>
+    <span className="cs-back-word">返回</span>书架
+  </a>
 }
 
 export function CourseSwitcher({current,cover=false}: {current: Course; cover?: boolean}) {
@@ -55,14 +66,14 @@ export function CourseSwitcher({current,cover=false}: {current: Course; cover?: 
     <DropdownMenuContent className="cs-menu" align="end" sideOffset={9} collisionPadding={10}
       aria-labelledby={undefined} aria-label="课程导航">
       <DropdownMenuItem asChild>
-        <a className="cs-dest cs-portal" href={destination('cs-labs')}>
+        <a className="cs-dest cs-portal" href={shelfUrl()}>
           <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
             <rect x="2" y="6" width="6" height="24" rx="2" fill="#4285f4"/>
             <rect x="10" y="2" width="6" height="28" rx="2" fill="#ea4335"/>
             <rect x="18" y="9" width="5" height="21" rx="2" fill="#fbbc04"/>
             <rect x="23" y="5" width="6" height="25" rx="2" transform="rotate(-12 26 18)" fill="#18a05e"/>
           </svg>
-          <strong>CS Labs</strong><span>导航首页</span><ArrowUpRight aria-hidden="true"/>
+          <strong>返回书架</strong><span>计算机科学实验室</span><ArrowUpRight aria-hidden="true"/>
         </a>
       </DropdownMenuItem>
       {courses.map(([slug, name, Icon]) => <DropdownMenuItem asChild key={slug} textValue={name}>

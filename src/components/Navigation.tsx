@@ -1,5 +1,5 @@
 import {ReadingMusic} from './ReadingMusic'
-import {CourseSwitcher} from './CourseSwitcher'
+import {CourseSwitcher, ShelfLink} from './CourseSwitcher'
 import {ProjectLinks} from './Credits'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, Check, ChevronDown, ChevronRight, CircleCheck, FlaskConical, LibraryBig, ListChecks, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings2, Sun, type LucideIcon } from 'lucide-react'
@@ -30,7 +30,10 @@ export function Header({book,toggle,collapsed,search,settings}:{book:Book;toggle
   return <header className={cn('app-header',reading&&'on-page',inLesson&&'lesson-bar')}>
     <div className="brand-area">
       <Tool label="打开目录" className="mobile-menu" onClick={toggle}><Menu/></Tool>
-      <a href="#/home" className="brand" aria-label="编译原理，返回首页"><Logo/>编译原理<span>第 2 版</span></a>
+      <div className="cs-trail">
+        <ShelfLink/>
+        <a href="#/home" className="brand" aria-label="编译原理，返回首页"><Logo/><b>编译原理</b><span>第 2 版</span></a>
+      </div>
       {collapsed&&<Tool label="展开目录" className="show-toc" onClick={toggle}><PanelLeftOpen/></Tool>}
     </div>
     <nav className="nav-tabs" aria-label="主导航">{tabs.map(([id,label,Icon])=><a key={id} href={'#/'+id+(id==='learn'?'/'+book.data.last:'')} aria-current={route.area===id?'page':undefined}>{route.area===id&&<motion.i className="nav-glass" layoutId="main-tab-lens" transition={book.reduced?{duration:0}:{type:'spring',stiffness:410,damping:36,mass:.95}}/>}<Icon size={18}/><span>{label}</span></a>)}</nav>

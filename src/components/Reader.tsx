@@ -1,5 +1,6 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from './ui/select'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import {ShelfLink} from './CourseSwitcher'
 import { BookOpen, ChevronLeft, ChevronRight, FileText, LoaderCircle, Minus, Plus, Upload } from 'lucide-react'
 import {chapterNumber, chapters, pdfPage, sections} from '@/course'
 import {Button} from './ui/button'
@@ -160,6 +161,7 @@ export default function Reader({initial,close}:{initial:number;close:()=>void}){
   },[request])
   return <Pane className="reader-pane" open title="原书对照" description="在本机浏览配套扫描版" close={close} hideHeading>
     <div className="reader-head">
+      <ShelfLink/>
       <div><FileText size={19}/><strong>原书对照</strong>
         <span>{body?'印刷第 '+location+' 页':'书前及书后页'} · PDF {p} / {totalPages}</span>
       </div>

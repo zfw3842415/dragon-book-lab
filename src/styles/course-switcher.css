@@ -1,3 +1,32 @@
+.app-header .cs-trail .brand b{font:inherit}
+.reader-head .cs-shelf .cs-back-word{color:inherit;font-size:inherit;flex-basis:auto}
+.reader-head .cs-shelf svg{color:inherit}
+.reader-head>div:first-of-type{flex:1}
+@media(min-width:951px){
+  .app-header .brand-area{width:max-content;min-width:var(--side)}
+}
+@media(max-width:1300px){
+  .app-header .cs-trail .brand span{display:none}
+}
+@media(min-width:711px) and (max-width:935px){
+  .app-header .nav-tabs svg{display:none}
+}
+@media(min-width:711px) and (max-width:780px){
+  .app-header .nav-tabs{margin-left:12px}
+  .app-header .nav-tabs a{padding-inline:8px}
+}
+@media(max-width:450px){
+  .app-header .cs-trail .brand b{display:none}
+  .app-header .cs-trail .brand{min-height:44px;min-width:36px;justify-content:center}
+}
+@media(max-width:350px){
+  .app-header .cs-trail{gap:6px}
+  .app-header .cs-trail .cs-shelf::after{display:none}
+  .app-header .brand-area{padding-left:0}
+  .app-header .header-actions{gap:0}
+  .app-header .header-actions .rm-trigger{min-width:34px;width:34px}
+}
+
 .cs-switch, #front #cs-launcher .cs-switch {
   width:42px;height:42px;flex:none;display:inline-grid;place-items:center;
   cursor:pointer;color:inherit;border-radius:12px;padding:0;line-height:1;vertical-align:middle;
@@ -32,7 +61,8 @@ html:has(.mast-home) [data-slot].cs-menu {
 .cs-menu .cs-dest svg:last-child:not(:first-child){width:18px;height:18px;margin-left:auto;color:var(--cs-accent)}
 .cs-menu .cs-dest.cs-portal{background:var(--cs-tone);gap:8px;margin-bottom:4px;padding-inline:12px;color:var(--cs-accent)}
 .cs-menu .cs-dest.cs-portal>svg:first-child{width:24px;height:24px}
-.cs-menu .cs-portal strong{font-size:17px;letter-spacing:-.04em;font-weight:670}
+.cs-menu .cs-portal strong{font-size:15px;letter-spacing:normal;font-weight:620}
+.cs-menu .cs-portal span{font-size:13px}
 .cs-menu .cs-dest[aria-current]{font-weight:620;color:var(--cs-accent)}
 .cs-menu a.cs-dest[data-highlighted]{outline:none;background:var(--cs-hover);color:var(--cs-accent)}
 .cs-menu a.cs-dest.cs-portal[data-highlighted]{background:color-mix(in srgb,var(--cs-accent) 12%,var(--cs-tone))}
@@ -41,13 +71,15 @@ html:has(.mast-home) [data-slot].cs-menu {
   .app-header .search-launch{width:40px;justify-content:center;padding:0}
   .app-header .search-launch :is(span,kbd){display:none}
 }
-@media(min-width:711px) and (max-width:880px){.app-header .nav-tabs svg{display:none}}
-@media(max-width:590px){.app-header .brand span{display:none}}
 @media(max-width:390px){
   .app-header .header-actions :is(.cs-switch,.tool,.search-launch){width:36px;min-width:36px}
   .app-header{padding-right:4px}
 }
-@media(max-width:350px){.app-header .brand-mark{display:none}}
+@media(max-width:319px){
+  .app-header .header-actions :is(.cs-switch,.tool,.search-launch,.rm-trigger){width:33px;min-width:33px}
+  .app-header .cs-trail .brand{min-width:30px}
+  .app-header{padding-right:0}
+}
 .cs-menu .cs-local{padding:12px 0 0;margin-top:4px;border-top:1px solid #8a8f9933}
 .cs-menu .cs-local>span{padding-left:16px;font-size:13px;color:var(--cs-ink);font-weight:570;opacity:.8}
 .cs-menu .cs-local .cs-dest{min-height:44px;padding-left:32px}
